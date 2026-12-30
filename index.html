@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#0e1113" id="metaTheme">
 <meta name="description" content="Treino Simples: personal trainer adaptativo com aquecimento, treino, corrida, evolucao e descanso.">
 <title>Treino Simples</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino Simples">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -70,7 +76,7 @@ h1,h2,h3,h4{font-family:var(--ff-d);font-weight:600;margin:0;line-height:1.12;le
 .note.d{background:color-mix(in srgb,var(--danger) 10%,transparent);border-color:color-mix(in srgb,var(--danger) 32%,transparent);color:var(--danger)}
 .note.s{background:color-mix(in srgb,var(--accent2) 10%,transparent);border-color:color-mix(in srgb,var(--accent2) 32%,transparent);color:var(--accent2)}
 
-button{font-family:var(--ff-b);cursor:pointer;border-radius:var(--r);transition:.16s;border:none}
+button{font-family:var(--ff-b);color:inherit;cursor:pointer;border-radius:var(--r);transition:.16s;border:none}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn{background:var(--surface2);border:1px solid var(--line);color:var(--text);padding:10px 14px;font-size:13.5px;font-weight:500}
 .btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
@@ -87,7 +93,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 label.fl{display:block;font-family:var(--ff-d);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);
-  border-radius:var(--r);padding:10px 11px;font-family:var(--ff-m);font-size:14.5px}
+  border-radius:var(--r);padding:10px 11px;font-family:var(--ff-m);font-size:16px}
 textarea{font-family:var(--ff-b);resize:vertical;min-height:82px}
 select{font-family:var(--ff-b)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -163,10 +169,10 @@ select{font-family:var(--ff-b)}
 .li-b span{font-family:var(--ff-m);font-size:11.5px;color:var(--muted)}
 .li-r{flex:0 0 auto;text-align:right;font-family:var(--ff-m);font-size:11.5px;color:var(--muted)}
 
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-top:12px}
 .stat{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);padding:11px 7px;text-align:center}
 .stat b{display:block;font-family:var(--ff-m);font-size:19px;font-weight:700;color:var(--accent)}
-.stat span{display:block;font-family:var(--ff-d);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.stat span{display:block;font-family:var(--ff-d);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:2px}
 
 .rd{margin-bottom:12px}
 .rd-h{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}
@@ -208,7 +214,7 @@ nav.tabs button span{font-family:var(--ff-d);font-size:10px;letter-spacing:.11em
 nav.tabs button.on{color:var(--accent)}
 nav.tabs button.on::before{content:'';position:absolute;top:0;left:24%;right:24%;height:2px;background:var(--accent)}
 
-header.bar{position:sticky;top:0;z-index:40;margin:0 calc(var(--pad)*-1);padding:11px var(--pad);
+header.bar{height:auto;overflow:visible;border-radius:0;position:sticky;top:0;z-index:40;margin:0 calc(var(--pad)*-1);padding:calc(11px + env(safe-area-inset-top)) var(--pad) 11px;
   background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 header.bar .id{flex:1;min-width:0}
@@ -455,6 +461,14 @@ const MODES={full:'Equipamento completo de academia, sem restrição de carga',l
 const MODEIC={full:'▣',limited:'◧',bodyweight:'◇',operational:'▲'};
 
 const LIB={
+gluteo:{n:'Ponte de glúteo',cat:'força',pat:'extensão de quadril',v:{full:'Elevação pélvica com apoio no banco',limited:'Ponte de glúteo com halter',bodyweight:'Ponte de glúteo no solo',operational:'Ponte de glúteo no solo'},
+ c:['Queixo recolhido e costelas para baixo','Suba até alinhar joelho, quadril e ombro, sem arquear a lombar','Segure um segundo no topo']},
+remadaAp:{n:'Remada com apoio no peito',cat:'força',pat:'puxar horizontal',v:{full:'Remada na máquina com apoio no peito',limited:'Remada com halteres deitado no banco inclinado',bodyweight:'Remada australiana',operational:'Remada com elástico, sentado'},
+ c:['Peito apoiado o tempo todo: a lombar não trabalha','Puxe com o cotovelo, não com a mão','Segure um segundo na contração']},
+supinoNeutro:{n:'Supino com pegada neutra',cat:'força',pat:'empurrar horizontal',v:{full:'Supino com halteres, pegada neutra',limited:'Supino no chão com halteres, pegada neutra',bodyweight:'Flexão inclinada com mãos em apoio alto',operational:'Flexão inclinada em banco ou mureta'},
+ c:['Palmas voltadas uma para a outra, cotovelo perto do tronco','Amplitude só até onde não há dor','Punho reto, sem dobrar para trás']},
+baixoImpacto:{n:'Aeróbico de baixo impacto',cat:'condicionamento',pat:'aeróbico',v:{full:'Bicicleta ergométrica contínua',limited:'Bicicleta ou caminhada plana',bodyweight:'Caminhada em terreno plano',operational:'Caminhada em terreno plano'},
+ c:['Ritmo conversável do início ao fim','Pare se a dor aparecer ou aumentar']},
 /* --- inferiores --- */
 agacho:{n:'Agachamento',cat:'força',pat:'agachar',v:{full:'Agachamento livre com barra',limited:'Agachamento goblet com halter',bodyweight:'Agachamento búlgaro',operational:'Agachamento com mochila lastrada'},
  c:['Pés na largura dos ombros, pontas levemente abertas','Joelho acompanha a linha do pé','Desça até quebrar a paralela com controle','Costelas para baixo, core ativo o tempo todo']},
@@ -675,11 +689,17 @@ function allocate(days,goalsArr,mainGoal){
   }
   /* --- família condicionamento (inclui operacional) --- */
   if(mainFam==='condicionamento'){
+    /* condicionamento é o principal: METCON sempre presente, TAF entra ao lado */
     if(days===2) return ['METCON','FULL'];
-    if(days===3) return ['LOWER','UPPER',condDay];
-    if(days===4) return ['LOWER','UPPER',condDay,'FULL'];
-    if(has('corrida')) return ['LOWER','UPPER',condDay,'RUN','FULL'];
-    return ['LOWER','UPPER',condDay,'FULL',condDay];
+    if(has('taf')){
+      if(days===3) return ['FULL','METCON','TAF'];
+      if(days===4) return ['LOWER','UPPER','METCON','TAF'];
+      return has('corrida')?['LOWER','UPPER','METCON','RUN','TAF']:['LOWER','UPPER','METCON','TAF','FULL'];
+    }
+    if(days===3) return ['LOWER','UPPER','METCON'];
+    if(days===4) return ['LOWER','UPPER','METCON','FULL'];
+    if(has('corrida')) return ['LOWER','UPPER','METCON','RUN','FULL'];
+    return ['LOWER','UPPER','METCON','FULL','METCON'];
   }
   /* --- família força (padrão) --- */
   if(days===2) return ['FULLA','FULLB'];
@@ -731,6 +751,10 @@ const WARM={
       ['Mobilidade dinâmica','Balanço de perna e rotação de tronco, 10 por lado'],
       ['Inchworm','8 repetições'],
       ['Ensaio do circuito','1 rodada com metade das repetições']],
+ leve:[['Caminhada ou bicicleta leve','5 min'],
+      ['Gato-camelo','10 ciclos lentos, sem forçar'],
+      ['Ponte de glúteo','12 repetições com pausa no topo'],
+      ['Série de aproximação','2 séries bem leves do primeiro exercício']],
  run:[['Caminhada rápida','4 min'],
       ['Educativos de corrida','Skipping, anfersen e dribles: 2 × 20 m cada'],
       ['Mobilidade dinâmica','Balanço de perna, 10 por lado'],
@@ -754,6 +778,8 @@ const CIRCUITS={
    Recebe perfil e data e devolve a programação completa do dia,
    incluindo descanso. Nenhum dia fica sem plano.
    ================================================================ */
+/* 35% da marca de flexões da pessoa; sem marca informada, parte de 24 */
+const emomReps=p=>Math.max(3,Math.round(((p.taf&&Number(p.taf.flexao))||24)*0.35));
 function buildSession(p,dateKey){
   const dow=parseKey(dateKey).getDay();
   const bw=blockWeek(dateKey,p.cycleStart);
@@ -810,7 +836,7 @@ function buildSession(p,dateKey){
     S.blocks.push({n:'Secundário',meta:rest.sec,it:[['desenv',`${s(3)} × 8–10`],[taf?'barra':'puxada',taf?`${s(4)} × máximo menos 2`:`${s(3)} × 10`]]});
     S.blocks.push({n:'Acessórios',meta:rest.acc,it:[['triceps',`${s(3)} × 12`],['rosca',`${s(3)} × 12`],['facepull',`${s(3)} × 15`]]});
     if(taf) S.blocks.push({n:'Densidade do teste',meta:`Método: EMOM ${6+B.ds*2} min`,
-      it:[['flexao',`${6+B.ds*2} repetições no início de cada minuto`]]});
+      it:[['flexao',`${emomReps(p)} repetições no início de cada minuto`]]});
   }
   else if(arch==='UPPER2'){
     S.blocks.push({n:'Volume principal',meta:rest.sec,it:[['inclinado',`${s(4)} × 10`],['puxada',`${s(4)} × 12`]]});
@@ -839,7 +865,7 @@ function buildSession(p,dateKey){
     S.blocks.push({n:'Puxada vertical em volume',meta:'Pausa de 15 s entre mini-séries',
       it:[['barra',`${s(5)} clusters de ${alvoBarra} + ${alvoBarra}`]]});
     S.blocks.push({n:'Empurrar em densidade',meta:`Método: EMOM ${8+B.ds*2} min`,
-      it:[['flexao',`${Math.max(6,Math.round(((p.taf&&p.taf.flexao)||24)*0.35))} repetições no início de cada minuto`]]});
+      it:[['flexao',`${emomReps(p)} repetições no início de cada minuto`]]});
     S.blocks.push({n:'Suporte',meta:rest.sec,it:[['inclinado',`${s(3)} × 10`],['remada',`${s(3)} × 10`],['facepull',`${s(3)} × 15`]]});
     S.blocks.push({n:'Tronco em ritmo de prova',meta:rest.acc,it:[['abdominal',`${s(2)} × 1 min cronometrado`],['hollow',`${s(2)} × 30 s`]]});
   }
@@ -871,6 +897,86 @@ function buildSession(p,dateKey){
   if(mainGoal==='emagrecimento' && arch!=='METCON' && arch!=='RUN' && arch!=='MOB'){
     S.blocks.push({n:'Fechamento aeróbico',meta:'Intensidade: Zona 2, RPE 5–6',
       it:[['zona2','20 a 25 minutos contínuos']]});
+  }
+  return S;
+}
+
+/* ================================================================
+   9b. RESTRIÇÕES
+   Lê a região do corpo no texto livre e troca os exercícios que mais
+   a sobrecarregam. Cada lista está em ordem de preferência; uma opção
+   que outra restrição também proíbe é pulada, e sem opção segura o
+   exercício sai do dia. Texto não reconhecido é avisado na tela.
+   ================================================================ */
+const RESTR={
+ lombar:{lbl:'lombar',re:/lombar|lombalgia|coluna|hernia|ciatic|protrus|costas/,sub:{
+   terra:['gluteo'],stiff:['flexora','gluteo'],agacho:['legpress','gluteo'],remada:['remadaAp','puxada'],swing:['stepup','baixoImpacto'],
+   clean:['stepup'],thruster:['stepup'],burpee:['stepup','baixoImpacto'],boxjump:['stepup'],abwheel:['pallof','prancha'],hollow:['pallof','prancha'],
+   abdominal:['prancha','pallof'],farmer:['pallof','prancha'],ruck:['baixoImpacto'],sled:['baixoImpacto']}},
+ joelho:{lbl:'joelho',re:/joelho|menisc|patel|condromal|\blca\b|\blcp\b/,sub:{
+   agacho:['gluteo'],legpress:['gluteo'],afundo:['gluteo','flexora'],stepup:['gluteo','baixoImpacto'],boxjump:['swing','baixoImpacto'],
+   burpee:['swing','baixoImpacto'],wallball:['swing','baixoImpacto'],thruster:['desenv','baixoImpacto'],clean:['swing'],
+   runEasy:['baixoImpacto'],runLimiar:['baixoImpacto'],runVO2:['baixoImpacto'],runLongo:['baixoImpacto'],zona2:['baixoImpacto'],ruck:['baixoImpacto'],sled:['baixoImpacto']}},
+ ombro:{lbl:'ombro',re:/ombro|manguito|clavicul|supraespin/,sub:{
+   supino:['supinoNeutro'],inclinado:['supinoNeutro'],flexao:['supinoNeutro'],desenv:['facepull'],barra:['remadaAp'],puxada:['remadaAp'],
+   thruster:['agacho','baixoImpacto'],wallball:['agacho','baixoImpacto'],burpee:['stepup','baixoImpacto'],clean:['stepup'],abwheel:['pallof'],
+   corda:['baixoImpacto'],natacao:['baixoImpacto']}},
+ braco:{lbl:'cotovelo ou punho',re:/cotovel|punho|epicond|\bmao\b|tunel do carpo/,sub:{
+   flexao:['supinoNeutro'],barra:['remadaAp'],puxada:['remadaAp'],burpee:['stepup','baixoImpacto'],clean:['stepup','swing'],thruster:['agacho'],
+   triceps:[],rosca:[],corda:['baixoImpacto'],abwheel:['pallof']}},
+ tornozelo:{lbl:'tornozelo ou pé',re:/tornozel|\bpes?\b|fascite|fasceite|aquiles|canela|panturrilh/,sub:{
+   panturrilha:[],afundo:['legpress','gluteo'],stepup:['legpress','baixoImpacto'],boxjump:['swing'],burpee:['swing','baixoImpacto'],
+   runEasy:['baixoImpacto'],runLimiar:['baixoImpacto'],runVO2:['baixoImpacto'],runLongo:['baixoImpacto'],zona2:['baixoImpacto'],ruck:['baixoImpacto']}},
+ cervical:{lbl:'pescoço',re:/pescoc|cervical/,sub:{
+   desenv:['facepull'],hollow:['prancha','pallof'],abdominal:['prancha','pallof'],thruster:['agacho'],barra:['puxada','remadaAp']}}
+};
+const deburr=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function restrRegions(p){
+  if(!p||!p.restrictions) return [];
+  const t=deburr(p.restrictionsDesc);
+  return Object.keys(RESTR).filter(k=>RESTR[k].re.test(t));
+}
+/* prescrição que faz sentido para o exercício que entrou no lugar */
+const SUBPRES={gluteo:'10–12',flexora:'12',legpress:'10–12',remadaAp:'10',puxada:'10',stepup:'10 por perna',pallof:'12 por lado',prancha:'40 s',
+  swing:'12',supinoNeutro:'8–10',facepull:'15',desenv:'8',agacho:'10'};
+function subPres(id,orig){
+  if(id==='baixoImpacto') return /km|min|× 800/.test(orig)?'30 minutos contínuos, ritmo de conversa':'3 minutos em ritmo confortável';
+  const m=String(orig).match(/^(\d+) (?:×|clusters)/);
+  if(m) return `${m[1]} × ${SUBPRES[id]||'10'}`;
+  if(id==='prancha') return '40 s';
+  return orig;
+}
+function applyRestrictions(S,p){
+  const regs=restrRegions(p); if(!regs.length) return S;
+  const blocked=id=>regs.some(r=>id in RESTR[r].sub);
+  const used=new Set(); S.blocks.forEach(b=>b.it.forEach(([id])=>{ if(!blocked(id)) used.add(id); }));
+  S.adapt=[];
+  S.blocks=S.blocks.map(b=>({...b,it:b.it.map(([id,pres])=>{
+    if(!blocked(id)) return [id,pres];
+    const opts=regs.flatMap(r=>RESTR[r].sub[id]||[]).filter(x=>!blocked(x)&&!used.has(x));
+    if(!opts.length){ S.adapt.push([id,null]); return null; }
+    used.add(opts[0]); S.adapt.push([id,opts[0]]);
+    return [opts[0],subPres(opts[0],pres)];
+  }).filter(Boolean)})).filter(b=>b.it.length);
+  if(S.arch==='RUN'&&S.adapt.some(a=>a[1]==='baixoImpacto')){
+    S.title='Aeróbico de baixo impacto'; S.focus='Mesmo estímulo aeróbico da corrida, sem o impacto.';
+    S.blocks[0].n='Sessão contínua'; S.blocks[0].meta='Intensidade: RPE 5'; if(S.blocks[1]) S.blocks[1].n='Depois do aeróbico';
+  }
+  if(S.adapt.length&&!S.isRest) S.warm=WARM.leve;
+  return S;
+}
+const RECOVERY=()=>[{n:'Protocolo de recuperação',meta:'Sem carga · marque o que cumprir',
+  it:[['respiracao','5 min'],['mobQuadril','8 transições por lado'],['mobToracica','10 por lado'],
+      ['alongGeral','5 posições de 40 s'],['caminhada','20–30 min opcional']]}];
+/* Sessão do dia já com restrições e prontidão aplicadas. Toda tela usa esta. */
+function daySession(k){
+  const S=applyRestrictions(buildSession(P,k),P), ds=P.state.days[k], v=ds&&readiness(ds.readiness);
+  if(!v||S.isRest) return S;
+  if(ds.recover){ S.isRest=true; S.recover=true; S.title='Recuperação'; S.icon='○'; S.dur='15–30 min';
+    S.focus='Troca feita pela sua prontidão de hoje. O plano segue normal no próximo dia.'; S.warm=[]; S.blocks=RECOVERY(); S.adapt=null; return S; }
+  if(v.cut>=1){
+    S.blocks=S.blocks.map((b,i)=>i===0?b:{...b,it:b.it.map(([id,pr])=>[id,pr.replace(/^(\d+) ×/,(_,n)=>Math.max(1,n-1)+' ×')])});
+    if(/[89]/.test(S.rpe)) S.rpe='7';
   }
   return S;
 }
@@ -951,8 +1057,8 @@ function readiness(r){
   const t=RDQ.reduce((a,[k])=>a+(Number(r[k])||3),0);
   if(t>=17) return {t,cls:'g',lbl:'PRONTO',cut:0,msg:'Sistema recuperado. Execute a sessão integral e busque progressão de carga.'};
   if(t>=13) return {t,cls:'a',lbl:'APTO',cut:0,msg:'Condição normal. Mantenha a carga planejada e o RPE do bloco.'};
-  if(t>=9)  return {t,cls:'w',lbl:'REDUZIDO',cut:1,msg:'Corte uma série dos acessórios e limite o RPE a 7. Preserve os movimentos principais.'};
-  return {t,cls:'d',lbl:'COMPROMETIDO',cut:2,msg:'Faça apenas aquecimento, mobilidade e caminhada leve. Registre como descanso e volte amanhã.'};
+  if(t>=9)  return {t,cls:'w',lbl:'REDUZIDO',cut:1,msg:'Já tirei uma série dos blocos complementares e limitei o RPE a 7. Os movimentos principais continuam iguais.'};
+  return {t,cls:'d',lbl:'COMPROMETIDO',cut:2,msg:'Hoje o corpo pede recuperação. O melhor é trocar o treino por mobilidade e caminhada leve. Se decidir treinar, já tirei uma série dos blocos complementares e limitei o RPE a 7.'};
 }
 
 /* ================================================================
@@ -1087,6 +1193,7 @@ function migrate(d){
   return d;
 }
 function save(){
+  stampDays();
   if(!USER) return Store.set(KEY,DB);           /* modo sem conta: comportamento antigo */
   Store.set(cacheKey(),DB);                      /* cache local para abrir rápido e offline */
   clearTimeout(SYNC_T); setSync('pending');
@@ -1161,7 +1268,7 @@ function renderInterview(){
         <div class="fld" style="margin-top:10px"><label class="fl" for="iwW">Peso em kg</label>
           <input id="iwW" type="number" inputmode="decimal" min="30" max="250" value="${esc(IW.weightKg)}" placeholder="89"></div>
         <div class="note a ${imc?'':'hide'}" style="margin-top:10px"><div id="iwImcBox">${imc?`<b>IMC de referência: ${imc.valor}</b>
-          <p>Está ${imc.faixa}. Usado apenas como ajuste conservador de volume — nunca como diagnóstico.</p>`:''}</div></div>
+          <p>Está ${imc.faixa}. Só informativo: não muda o treino e não distingue músculo de gordura.</p>`:''}</div></div>
       </div>`;
   }
   else if(s===2){
@@ -1247,7 +1354,7 @@ function renderInterview(){
     ${s>1?`<button class="btn" data-iw="back">Voltar</button>`:''}
     <button class="btn pri" data-iw="${s===5?'finish':'next'}" ${canNext?'':'disabled'} style="flex:2">
       ${s===5?'Começar a treinar':'Continuar'}</button></div>`;
-  h+=`<p class="xs mut center ${canNext?'hide':''}" id="iwHint">${s===1?'Preencha nome, idade, altura e peso.':s===2?'Marque ao menos um objetivo, escolha o principal e o nível.':s===3?'Responda se há alguma restrição.':'Escolha a frequência e ao menos um ambiente.'}</p>`;
+  h+=`<p class="xs mut center ${canNext?'hide':''}" id="iwHint">${s===1?'Preencha nome, idade, altura e peso.':s===2?'Marque ao menos um objetivo, escolha o principal e o nível.':s===3?'Responda se há alguma restrição e, se houver, descreva em poucas palavras.':'Escolha a frequência e ao menos um ambiente.'}</p>`;
   return h;
 }
 const LEVELDESC={beginner:'Pouca ou nenhuma experiência',return:'Já treinou antes e ficou parado',
@@ -1281,7 +1388,7 @@ function warmDoneAll(S,ds){ return (S.warm||[]).every((_,i)=>ds.warmDone['w'+i])
 function mainDoneAll(S,ds){ return S.blocks.every((b,bi)=>b.it.every((_,ii)=>ds.done[`${bi}_${ii}`])); }
 
 function viewHoje(){
-  const ds=dayState(SEL), S=buildSession(P,SEL), lk=isLocked(SEL);
+  const ds=dayState(SEL), S=daySession(SEL), lk=isLocked(SEL);
   const d=parseKey(SEL);
   let h=`<header class="bar"><div class="id"><b>${esc(P.name)}</b>
       <span>${planName(P)} · semana ${S.bw} de 4 · ${S.block.nome}</span></div>
@@ -1312,6 +1419,15 @@ function viewHoje(){
     <b>Semana ${S.bw} · ${S.block.nome}</b>
     <p>${esc(S.block.desc)} ${esc(S.level.nota)}</p></div></div>`;
 
+  /* restrições */
+  if(P.restrictions&&!S.recover){
+    const rg=restrRegions(P);
+    if(!rg.length) h+=`<div class="note d"><div><b>Restrição não reconhecida</b><p>Você informou "${esc(P.restrictionsDesc)}", mas não identifiquei a região do corpo e o treino <u>não foi adaptado</u>. Em Perfil, edite e cite a região: lombar, joelho, ombro, cotovelo, punho, tornozelo ou pescoço.</p></div></div>`;
+    else if(S.adapt&&S.adapt.length) h+=`<div class="note s"><div><b>Adaptado para ${rg.map(r=>RESTR[r].lbl).join(' e ')}</b>
+      <p>${S.adapt.map(([a,b])=>`${esc(LIB[a].n)} → ${b?esc(LIB[b].n):'retirado'}`).join(' · ')}</p>
+      <p style="margin-top:4px">Não substitui avaliação médica. Se doer, pare.</p></div></div>`;
+  }
+
   /* prontidão */
   const v=readiness(ds.readiness);
   h+=`<div class="card"><div class="card-h"><h3>Prontidão de hoje</h3>
@@ -1323,6 +1439,7 @@ function viewHoje(){
     h+=`<button class="btn full" data-act="rdSave">Avaliar prontidão</button>`;
   }else{
     h+=`<div class="note ${v.cls}" style="margin-top:0"><div><b>${v.lbl}</b><p>${esc(v.msg)}</p></div></div>
+      ${v.cut===2&&(!S.isRest||S.recover)?`<button class="btn full" data-act="recoverToggle" style="margin-top:10px">${ds.recover?'Voltar ao treino do dia':'Trocar por recuperação hoje'}</button>`:''}
       <button class="btn tiny ghost" data-act="rdReset" style="margin-top:10px">Refazer</button>`;
   }
   h+='</div>';
@@ -1406,7 +1523,7 @@ function viewHoje(){
 function lockedView(k){
   const s=P.state.sessions[k];
   let h=`<div class="note g"><div><b>Sessão arquivada</b>
-    <p>Concluída em ${new Date(s.completedAt).toLocaleString('pt-BR')} · ${MODES[s.mode]||s.mode}${s.readiness?` · prontidão ${s.readiness}/20`:''}</p></div></div>
+    <p>Concluída em ${new Date(s.completedAt).toLocaleString('pt-BR')} · ${LOCLBL[s.mode]||'—'}${s.readiness?` · prontidão ${s.readiness}/20`:''}</p></div></div>
     <div class="card"><div class="card-h"><h3>Registro da sessão</h3><span class="chip">${(s.exercises||[]).length} itens</span></div>`;
   h+=(s.exercises||[]).map(e=>`<div class="li"><div class="li-i" style="color:var(--ok)">✓</div>
     <div class="li-b"><b>${esc(e.name)}</b><span>${esc(e.prescription)}</span></div>
@@ -1427,7 +1544,7 @@ function viewSemana(){
   h+='<div class="wk">';
   for(let i=0;i<7;i++){
     const d=new Date(mon); d.setDate(mon.getDate()+i); const k=iso(d);
-    const S=buildSession(P,k), lk=isLocked(k);
+    const S=daySession(k), lk=isLocked(k);
     const runs=(P.state.runs||[]).filter(r=>r.dateKey===k);
     const acts=(P.state.activities||[]).filter(a=>a.dateKey===k);
     corridas+=runs.length; atividades+=acts.length; if(!S.isRest) treinos++; if(lk) feitos++;
@@ -1575,19 +1692,21 @@ function viewHistorico(){
     if(it.t==='s'){ const s=it.d, com=(s.exercises||[]).filter(e=>e.load).length;
       h+=`<div class="li" data-goday="${s.date}" style="cursor:pointer">
         <div class="li-i" style="color:${s.type==='descanso'?'var(--accent2)':'var(--ok)'}">${s.type==='descanso'?'○':'✓'}</div>
-        <div class="li-b"><b>${esc(s.title)}</b><span>${fmtBR(s.date)} · ${MODES[s.mode]||s.mode} · ${(s.exercises||[]).length} itens${com?` · ${com} com carga`:''}</span></div>
+        <div class="li-b"><b>${esc(s.title)}</b><span>${fmtBR(s.date)} · ${LOCLBL[s.mode]||'—'} · ${(s.exercises||[]).length} itens${com?` · ${com} com carga`:''}</span></div>
         <div class="li-r">${esc(s.block||'')}<br>sem ${s.week||'—'}</div></div>`;
     }else if(it.t==='r'){ const r=it.d, dist=parseFloat(String(r.distance).replace(',','.'))||0;
       const pace=dist&&timeToSec(r.time)?mmss(timeToSec(r.time)/dist):'—';
       h+=`<div class="li"><div class="li-i" style="color:var(--accent2)">▲</div>
         <div class="li-b"><b>Corrida ${dist.toFixed(1)} km</b>
           <span>${fmtBR(r.dateKey)} · ${esc(r.time)} · ${esc(r.terrain)}${r.rpe?` · RPE ${esc(r.rpe)}`:''}</span></div>
-        <div class="li-r"><b style="color:var(--accent)">${pace}</b><br>por km</div></div>`;
+        <div class="li-r"><b style="color:var(--accent)">${pace}</b><br>por km</div>
+        <button class="x" data-delrec="${esc(r.id)}" aria-label="Apagar corrida">×</button></div>`;
     }else{ const a=it.d;
       h+=`<div class="li"><div class="li-i" style="color:var(--accent2)">◆</div>
         <div class="li-b"><b>${esc(a.name)}</b>
           <span>${fmtBR(a.dateKey)} · ${esc(a.minutes)} min${a.rpe?` · RPE ${esc(a.rpe)}`:''}${a.note?` · ${esc(a.note)}`:''}</span></div>
-        <div class="li-r"><b style="color:var(--accent)">${esc(a.minutes)}</b><br>min</div></div>`;
+        <div class="li-r"><b style="color:var(--accent)">${esc(a.minutes)}</b><br>min</div>
+        <button class="x" data-delrec="${esc(a.id)}" aria-label="Apagar atividade">×</button></div>`;
     }
   });
   h+='</div>';
@@ -1923,7 +2042,7 @@ function sheetFeedback(){
 }
 let FB={dificuldade:3,dor:1,energia:3,concluido:true};
 function finishDay(){
-  const ds=dayState(SEL), S=buildSession(P,SEL);
+  const ds=dayState(SEL), S=daySession(SEL);
   const ex=[];
   sessionItems(S,ds).forEach((b,bi)=>b.it.forEach(([id,pres,key])=>{
     ex.push({id,name:exName(id,ds.mode,ds.swaps[key]),category:(LIB[id]||{}).cat||'',
@@ -2002,6 +2121,7 @@ function beep(){
 /* ================================================================
    23. RENDER E EVENTOS
    ================================================================ */
+let LASTVIEW='';
 function render(){
   P=DB.profiles.find(x=>x.id===DB.activeId)||DB.profiles[0];
   if(!P){ $('#tabs').classList.remove('on'); $('#screen').innerHTML=renderInterview(); return; }
@@ -2009,7 +2129,8 @@ function render(){
   $('#tabs').classList.add('on');
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
   const V={hoje:viewHoje,semana:viewSemana,evolucao:viewEvolucao,historico:viewHistorico,perfis:viewPerfis};
-  $('#screen').innerHTML=`<div class="view on">${(V[TAB]||viewHoje)()}</div>`;
+  const vk=TAB+'|'+SEL+'|'+DB.activeId, still=vk===LASTVIEW; LASTVIEW=vk;   /* anima só ao trocar de tela ou de dia */
+  $('#screen').innerHTML=`<div class="view on" ${still?'style="animation:none"':''}>${(V[TAB]||viewHoje)()}</div>`;
   $('#foot').textContent=footText();
   requestAnimationFrame(drawCharts);
 }
@@ -2044,7 +2165,7 @@ document.addEventListener('click',e=>{
     else if(d.iw==='finish'){
       const np=newProfile({...draftProfile(),theme:THEMES[IW.themeIdx]});
       if(USER){ DB={activeId:np.id,profiles:[np]}; } else { DB.profiles.push(np); DB.activeId=np.id; } SEL=todayKey(); TAB='hoje';
-      save(); render(); toast('Plano criado. Bom treino!'); return;
+      save(); render(); window.scrollTo({top:0}); toast('Plano criado. Bom treino!'); return;
     }
     $('#screen').innerHTML=renderInterview();
     if(IW.step===1&&$('#iwName')) $('#iwName').focus();
@@ -2104,7 +2225,9 @@ document.addEventListener('click',e=>{
     case 'rdSave': { const r={}; $$('[data-rd]').forEach(i=>r[i.dataset.rd]=+i.value);
       dayState(SEL).readiness=r; save(); render();
       const v=readiness(r); toast('Prontidão: '+v.lbl); return; }
-    case 'rdReset': dayState(SEL).readiness=null; save(); return render();
+    case 'rdReset': { const x=dayState(SEL); x.readiness=null; if(x.recover){ x.recover=false; x.done={}; } save(); return render(); }
+    case 'recoverToggle': { const x=dayState(SEL); x.recover=!x.recover; x.done={}; x.custom=null; x.swaps={}; save(); render();
+      toast(x.recover?'Hoje é dia de recuperação':'Treino do dia de volta'); return; }
     case 'finish': return finishDay();
     case 'openFeedback': return sheetFeedback();
     case 'unlock': return unlockDay();
@@ -2157,6 +2280,7 @@ function updateNextEnabled(){
   const s=IW.step;
   let ok=true;
   if(s===1) ok=!!( $('#iwName')&&$('#iwName').value.trim() && $('#iwAge')&&$('#iwAge').value.trim() && $('#iwH')&&$('#iwH').value.trim() && $('#iwW')&&$('#iwW').value.trim() );
+  if(s===3) ok=IW.restrictions===false||(IW.restrictions===true&&!!IW.restrictionsDesc.trim());
   b.disabled=!ok;
   if(hint) hint.classList.toggle('hide',ok);
 }
@@ -2165,7 +2289,7 @@ function updateIMCLive(){
   const imc=calcIMC(IW.weightKg,IW.heightCm);
   const note=box.closest('.note');
   if(imc){
-    box.innerHTML=`<b>IMC de referência: ${imc.valor}</b><p>Está ${imc.faixa}. Usado apenas como ajuste conservador de volume — nunca como diagnóstico.</p>`;
+    box.innerHTML=`<b>IMC de referência: ${imc.valor}</b><p>Está ${imc.faixa}. Só informativo: não muda o treino e não distingue músculo de gordura.</p>`;
     if(note) note.classList.remove('hide');
   } else if(note) note.classList.add('hide');
 }
@@ -2185,7 +2309,7 @@ document.addEventListener('input',e=>{
   if(id==='iwAge'){ IW.age=e.target.value; updateNextEnabled(); return; }
   if(id==='iwH'){ IW.heightCm=e.target.value; updateIMCLive(); updateNextEnabled(); return; }
   if(id==='iwW'){ IW.weightKg=e.target.value; updateIMCLive(); updateNextEnabled(); return; }
-  if(id==='iwRD'){ IW.restrictionsDesc=e.target.value; return; }
+  if(id==='iwRD'){ IW.restrictionsDesc=e.target.value; updateNextEnabled(); return; }
   if(id==='iwId'){ IW.identity=e.target.value; return; }
   if(id==='liftPick'){ chartLoad(e.target.value); return; }
   if(!P||isLocked(SEL)) return;
@@ -2246,12 +2370,63 @@ function pruneDays(days){
   Object.keys(days||{}).forEach(k=>{ if(k>=lim) out[k]=days[k]; });
   return out;
 }
-async function pushCloud(){
-  const p=DB.profiles[0]; if(!p||!USER||!FS) return;
+/* Marca a hora da última mudança de cada dia, para saber qual aparelho tem a versão mais nova. */
+let DAYSNAP={}, LASTREV=null, BASE={};
+const dayBody=d=>{ const {t,...r}=d||{}; return stable(r); };
+function snapDays(){ DAYSNAP={}; const d=(DB.profiles[0]||{state:{}}).state.days||{}; Object.keys(d).forEach(k=>DAYSNAP[k]=dayBody(d[k])); }
+function stampDays(){
+  if(!USER||!DB.profiles[0]) return; const d=DB.profiles[0].state.days||{};
+  Object.keys(d).forEach(k=>{ const b=dayBody(d[k]); if(DAYSNAP[k]!==b){ d[k].t=Date.now(); DAYSNAP[k]=b; } });
+}
+const profFields=p=>{ const o={}; Object.keys(p||{}).forEach(k=>{ if(k!=='state') o[k]=stable(p[k]); }); return o; };
+/* Junta o que outro aparelho gravou com o que há neste. Nada é descartado sem ter sido apagado por alguém. */
+async function mergeRemote(uref,remote){
+  const p=DB.profiles[0], a=p.state, b=remote.state||{};
+  a.removed=[...new Set([...(b.removed||[]),...(a.removed||[])])].slice(-300);
+  const uni=k=>{ const m=new Map(); [...(b[k]||[]),...(a[k]||[])].forEach(x=>{ if(!a.removed.includes(x.id)) m.set(x.id,x); }); return [...m.values()]; };
+  a.runs=uni('runs'); a.activities=uni('activities');
+  Object.keys(b.days||{}).forEach(k=>{ const L=a.days[k], R=b.days[k]; if(!L||(R.t||0)>(L.t||0)) a.days[k]=R; });
+  const mine=profFields(p);
+  Object.keys(remote).forEach(k=>{ if(k!=='state'&&(mine[k]===BASE[k]||!(k in mine))) p[k]=remote[k]; });
+  const ss=await uref.collection('sessions').get(), R={}; ss.forEach(d=>R[d.id]=d.data());
+  Object.keys(R).forEach(k=>{ const r=stable(R[k]), l=a.sessions[k]?stable(a.sessions[k]):undefined;
+    if(l===SYNCED[k]) a.sessions[k]=R[k];        /* não mexi neste dia aqui: vale o da nuvem */
+    SYNCED[k]=r; });
+  Object.keys(SYNCED).forEach(k=>{ if(!(k in R)){ if(a.sessions[k]&&stable(a.sessions[k])===SYNCED[k]) delete a.sessions[k]; delete SYNCED[k]; } });
+  BASE=profFields(remote); snapDays();
+}
+async function pullIfNewer(){
+  const uref=FS.collection('users').doc(USER.uid), snap=await uref.get(), d=snap.exists?snap.data():null;
+  if(!d||!d.profile||d.updatedAt===LASTREV) return false;
+  await mergeRemote(uref,migrate({activeId:d.profile.id,profiles:[d.profile]}).profiles[0]); LASTREV=d.updatedAt; return true;
+}
+/* Ao voltar para o app, busca o que foi feito em outro aparelho. */
+let REFRESHING=false;
+async function refreshCloud(){
+  if(!USER||!FS||!P||!DB.profiles[0]||REFRESHING||SYNC_STATE!=='ok') return;
+  REFRESHING=true;
+  try{ if(await pullIfNewer()){ Store.set(cacheKey(),DB);
+      const el=document.activeElement, typing=el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName);
+      if(!typing&&!$('#ovl').classList.contains('on')) render(); } }catch(e){} finally{ REFRESHING=false; }
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshCloud(); });
+window.addEventListener('focus',refreshCloud);
+let PUSHING=null, PUSH_AGAIN=false;
+function pushCloud(){
+  if(PUSHING){ PUSH_AGAIN=true; return PUSHING; }
+  PUSHING=doPush().finally(()=>{ PUSHING=null; if(PUSH_AGAIN){ PUSH_AGAIN=false; pushCloud(); } });
+  return PUSHING;
+}
+async function doPush(){
+  if(!DB.profiles[0]||!USER||!FS) return;
   const uref=FS.collection('users').doc(USER.uid);
+  let merged=false;
+  try{ merged=await pullIfNewer(); }catch(e){ setSync('err'); clearTimeout(SYNC_T); SYNC_T=setTimeout(pushCloud,15000); return; }
+  if(!USER) return;
+  const p=DB.profiles[0], rev=new Date().toISOString()+'#'+uid();
   const prof=clean(p); prof.state=prof.state||{};
   delete prof.state.sessions; prof.state.days=pruneDays(prof.state.days);
-  const ops=[{t:'set',ref:uref,data:{profile:prof,email:USER.email,updatedAt:new Date().toISOString()}}];
+  const ops=[{t:'set',ref:uref,data:{profile:prof,email:USER.email,updatedAt:rev}}];
   const sess=p.state.sessions||{}, next={};
   Object.keys(sess).forEach(k=>{ const str=stable(sess[k]); next[k]=str;
     if(SYNCED[k]!==str) ops.push({t:'set',ref:uref.collection('sessions').doc(k),data:clean(sess[k])}); });
@@ -2262,7 +2437,8 @@ async function pushCloud(){
       ops.slice(i,i+400).forEach(o=>o.t==='set'?b.set(o.ref,o.data):b.delete(o.ref));
       await b.commit();
     }
-    SYNCED=next; setSync('ok');
+    SYNCED=next; LASTREV=rev; BASE=profFields(prof); setSync('ok');
+    if(merged){ Store.set(cacheKey(),DB); const el=document.activeElement; if(!(el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName))&&!$('#ovl').classList.contains('on')) render(); }
   }catch(e){
     console.error('sync',e); setSync('err');
     clearTimeout(SYNC_T); SYNC_T=setTimeout(pushCloud,15000);
@@ -2277,6 +2453,7 @@ async function pullCloud(uid){
   const ss=await uref.collection('sessions').get();
   p.state=p.state||{}; p.state.sessions={}; SYNCED={};
   ss.forEach(d=>{ const v=d.data(); p.state.sessions[d.id]=v; SYNCED[d.id]=stable(v); });
+  LASTREV=data.updatedAt||null; BASE=profFields(p);
   return {exists:true,db:{activeId:p.id,profiles:[p]}};
 }
 window.addEventListener('online',()=>{ if(USER&&SYNC_STATE!=='ok') pushCloud(); });
@@ -2362,7 +2539,7 @@ function renderCloudError(msg,allowLocal){
     ${USER?`<button class="lnk" data-auth="logout" style="margin-top:8px">Sair da conta</button>`:''}</div>`);
 }
 function afterLoad(){
-  P=DB.profiles[0]; DB.activeId=P.id; SEL=todayKey(); TAB='hoje';
+  P=DB.profiles[0]; DB.activeId=P.id; SEL=todayKey(); TAB='hoje'; snapDays();
   if(checkComeback(P)) save(); else setSync('ok');
   render();
   const c=comebackOn(P,todayKey());
@@ -2376,13 +2553,14 @@ function afterLoad(){
   }
 }
 async function onUser(u){
-  if(!u){ USER=null; SYNCED={}; DB={activeId:null,profiles:[]}; P=null; closeSheet(); return renderAuth(); }
+  if(!u){ USER=null; SYNCED={}; LASTREV=null; BASE={}; DAYSNAP={}; DB={activeId:null,profiles:[]}; P=null; closeSheet(); return renderAuth(); }
   USER=u; showLoading('Carregando seus treinos…');
   let r=null;
   try{ r=await pullCloud(u.uid); }
   catch(e){
     const cached=migrate(await Store.get(cacheKey()));
-    if(cached){ DB=cached; SYNCED={}; afterLoad(); setSync('pending'); return; }
+    if(cached){ DB=cached; SYNCED={}; LASTREV=null; BASE=profFields(DB.profiles[0]); afterLoad(); setSync('pending');
+      clearTimeout(SYNC_T); SYNC_T=setTimeout(pushCloud,5000); return; }
     return renderCloudError('Não foi possível carregar seus treinos. Confira a internet e tente de novo.',false);
   }
   if(r.exists){ DB=migrate(r.db); afterLoad(); return; }
@@ -2401,6 +2579,14 @@ async function startLocal(){
   else { if(DB.profiles.some(p=>checkComeback(p))) await save(); await save(); render(); }
 }
 document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-delrec]'); if(!t||!P) return;
+  if(!confirm('Apagar este registro do histórico?')) return;
+  const id=t.dataset.delrec, st=P.state;
+  st.runs=st.runs.filter(r=>r.id!==id); st.activities=st.activities.filter(a=>a.id!==id);
+  st.removed=[...(st.removed||[]),id].slice(-300);
+  save(); render(); toast('Registro apagado');
+});
+document.addEventListener('click',e=>{
   const t=e.target.closest('[data-auth],[data-imp]'); if(!t) return;
   const a=t.dataset.auth, im=t.dataset.imp;
   if(im!==undefined){
@@ -2416,7 +2602,7 @@ document.addEventListener('click',e=>{
   if(a==='logout'){
     if(!confirm('Sair da conta neste aparelho? Seus treinos continuam salvos na conta.')) return;
     clearTimeout(SYNC_T); const go=()=>AUTH.signOut();
-    (SYNC_STATE==='pending'?pushCloud().then(go,go):go()); AUTHV={mode:'login',err:'',ok:'',busy:false,email:USER?USER.email:''};
+    (SYNC_STATE!=='ok'?Promise.race([pushCloud(),new Promise(r=>setTimeout(r,4000))]).then(go,go):go()); AUTHV={mode:'login',err:'',ok:'',busy:false,email:USER?USER.email:''};
     return; }
   if(a==='resetSelf'){ AUTH.sendPasswordResetEmail(USER.email)
       .then(()=>toast('Link para trocar a senha enviado ao seu e-mail'),()=>toast('Não foi possível enviar agora')); return; }
@@ -2430,6 +2616,7 @@ document.addEventListener('keydown',e=>{
 /* ================================================================
    25. INICIALIZAÇÃO
    ================================================================ */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 (function init(){
   if(!cloudReady()){
     return renderCloudError('O módulo de login não carregou. Isso costuma acontecer sem internet na primeira abertura.',true);
