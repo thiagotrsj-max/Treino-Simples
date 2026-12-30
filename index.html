@@ -1262,6 +1262,7 @@ function save(){
   stampDays();
   if(!USER) return Store.set(KEY,DB);           /* modo sem conta: comportamento antigo */
   Store.set(cacheKey(),DB);                      /* cache local para abrir rápido e offline */
+  SAVESEQ++; Store.set(pendKey(),{S:SYNCED,L:LASTREV,B:BASE});   /* há algo que a nuvem ainda não tem */
   clearTimeout(SYNC_T); setSync('pending');
   SYNC_T=setTimeout(pushCloud,700);
   return Promise.resolve(true);
@@ -1708,6 +1709,7 @@ function muscleCard(k,S,ds){
     ${xs.length&&(ids.length||lk)?`<p class="xs mut" style="margin:8px 0 0">Inclui os treinos avulsos do dia.</p>`:''}</div>`;
 }
 function viewAvulsos(){
+  avKeep();
   const f=AV.f, k=AV.kind, v=n=>esc(f[n]||''), dk=f.date||todayKey();
   const fld=(n,l,ph,at='')=>`<div class="fld"><label class="fl" for="av-${n}">${l}</label><input id="av-${n}" data-av="${n}" value="${v(n)}" placeholder="${ph}" ${at}></div>`;
   const sel=(n,l,o)=>`<div class="fld"><label class="fl" for="av-${n}">${l}</label><select id="av-${n}" data-av="${n}">${o.map(x=>`<option value="${x[0]}" ${(f[n]||o[0][0])===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`;
@@ -1735,7 +1737,9 @@ function viewAvulsos(){
   const all=[...(P.state.runs||[]).map(d=>({t:'r',d})),...(P.state.activities||[]).map(d=>({t:'a',d}))].sort((a,b)=>b.d.dateKey.localeCompare(a.d.dateKey)||String(b.d.date||'').localeCompare(String(a.d.date||'')));
   const w=all.filter(wk), km=w.reduce((a,x)=>a+num(x.t==='r'?x.d.distance:x.d.km),0), mi=w.reduce((a,x)=>a+(x.t==='r'?timeToSec(x.d.time)/60:num(x.d.minutes)),0);
   return `<header class="bar"><div class="id"><b>Treinos avulsos</b><span>fora do plano, sem mexer no treino do dia</span></div></header>
-    <div class="card"><div class="seg">${Object.keys(AVK).map(x=>`<button class="${x===k?'on':''}" data-avk="${x}" aria-pressed="${x===k}"><em>${AVK[x].ic}</em>${AVK[x].l}</button>`).join('')}</div>
+    <div class="seg" style="margin:14px 0 0">${Object.keys(AVK).map(x=>`<button class="${x===k?'on':''}" data-avk="${x}" aria-pressed="${x===k}"><em>${AVK[x].ic}</em>${AVK[x].l}</button>`).join('')}</div>
+    ${sugCard(k)}
+    <div class="card" id="avForm" style="scroll-margin-top:86px"><div class="card-h"><h3>Registrar ${k==='outro'?'atividade':(k==='corrida'?'corrida':AVK[k].l)}</h3></div>
       ${form}<button class="btn pri full" data-avsave="1" style="margin-top:14px">Salvar ${k==='outro'?'atividade':(k==='corrida'?'corrida':AVK[k].l)}</button>
       ${k==='corrida'?`<button class="btn full ghost" data-avgpx="1" style="margin-top:10px">Importar arquivo GPX do Strava ou do relógio</button>`:''}</div>
     <div class="card"><div class="card-h"><h3>Esta semana</h3></div><div class="stats" style="margin-top:0">
@@ -1764,6 +1768,7 @@ function saveAvulso(){
       ?{...base,kind:k,name:'CrossFit',minutes:String(num(f.min)),fmt:f.fmt||'AMRAP',scale:f.scale||'RX',result:(f.result||'').trim(),wod:(f.wod||'').trim(),mov:Object.keys(MOV).filter(x=>AV.sel.includes(x))}
       :{...base,kind:k,name:f.name.trim(),minutes:String(num(f.min))});
   }
+  const last=P.state.activities[P.state.activities.length-1]; if(AV.sug&&k!=='corrida'&&last&&last.id===base.id) last.sug=AV.sug;
   AV={kind:k,f:{},sel:[]}; save(); render(); toast(`${AVK[k].l==='Outro'?'Atividade':AVK[k].l} em ${fmtBR(dk)}: salvo`);
 }
 /* Lê um GPX exportado: distância pelo trajeto e tempo em movimento. */
@@ -1791,16 +1796,161 @@ function importGPX(){
 document.addEventListener('input',e=>{
   const n=e.target.dataset&&e.target.dataset.av; if(!n) return;
   if(n==='time') e.target.value=maskTime(e.target.value);
-  AV.f[n]=e.target.value; const pc=$('#avPace'); if(pc) pc.textContent=paceTxt();
+  AV.f[n]=e.target.value; avKeep(); const pc=$('#avPace'); if(pc) pc.textContent=paceTxt();
 });
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-avk],[data-avsel],[data-avall],[data-avsave],[data-avgpx],[data-avopen]'); if(!t||!P) return; const d=t.dataset;
-  if(d.avopen){ AV={kind:'corrida',f:d.avopen===todayKey()?{}:{date:d.avopen},sel:[]}; TAB='avulsos'; render(); window.scrollTo({top:0}); return; }
-  if(d.avk){ if(d.avk!==AV.kind) AV={kind:d.avk,f:{date:AV.f.date,rpe:AV.f.rpe,note:AV.f.note},sel:[]}; return render(); }
+  if(d.avopen){ if(d.avopen!==todayKey()) AV={kind:AV.kind,f:{date:d.avopen},sel:[]}; else if(AV.f.date) delete AV.f.date; TAB='avulsos'; render(); window.scrollTo({top:0}); return; }
+  if(d.avk){ if(d.avk!==AV.kind) AV={kind:d.avk,f:{date:AV.f.date,rpe:AV.f.rpe,note:AV.f.note},sel:[]},SG.i=0,SG.open=null; return render(); }
   if(d.avsel){ const i=AV.sel.indexOf(d.avsel); i<0?AV.sel.push(d.avsel):AV.sel.splice(i,1); return render(); }
   if(d.avall){ if(AV.sel.length===8) AV.sel=[]; else { AV.sel=Object.keys(HYX); AV.f.km='8'; } return render(); }
   if(d.avgpx) return importGPX();
   if(d.avsave) return saveAvulso();
+});
+
+/* ================================================================
+   16c. SUGESTÃO DO DIA
+   {a|b|c} = Iniciante | Scaled | RX. ex: movimentos usados para
+   respeitar restrições. eq: 1 precisa de equipamento, 0 não precisa.
+   ================================================================ */
+const SCALES=['Iniciante','Scaled','RX'];
+const WODS=[
+ {id:'c1',eq:0,t:'Motor de casa',fmt:'AMRAP',min:12,l:['{5|8|10} burpees','{10|15|20} agachamentos','{6|10|15} flexões'],mov:'saltar agachar empurrar',ex:'burpee agacho flexao',d:'Comece num ritmo que dê para manter até o fim.'},
+ {id:'c2',eq:0,t:'Vai e volta',fmt:'For Time',min:20,h:'{3|4|5} rounds, com teto de 20 min',l:['400 m de corrida','{15|20|25} agachamentos','{10|15|20} abdominais'],mov:'cardio agachar core',ex:'runEasy agacho abdominal',d:'Corra solto e faça os agachamentos sem parar.'},
+ {id:'c3',eq:0,t:'Minuto a minuto',fmt:'EMOM',min:16,h:'4 voltas, uma estação por minuto',l:['Min 1: {8|12|15} flexões','Min 2: {12|16|20} afundos alternados','Min 3: {20|30|40} s de prancha','Min 4: {20|30|40} s de polichinelo'],mov:'empurrar agachar core saltar',ex:'flexao afundo prancha salto',d:'Termine cada minuto com pelo menos 15 s de sobra.'},
+ {id:'c4',eq:0,t:'Tiro curto',fmt:'AMRAP',min:15,l:['200 m de corrida','{6|10|12} flexões','{10|15|20} abdominais'],mov:'cardio empurrar core',ex:'runEasy flexao abdominal',d:'Quebre as flexões antes de falhar.'},
+ {id:'c5',eq:0,t:'Escada de pernas',fmt:'For Time',min:18,h:'{12-9-6|21-15-9|27-21-15} repetições, com teto de 18 min',l:['Afundos alternados','Abdominais','200 m de corrida a cada rodada'],mov:'agachar core cardio',ex:'afundo abdominal runEasy',d:'O tronco fica ereto no afundo, mesmo cansado.'},
+ {id:'c6',eq:0,t:'Empurra e segura',fmt:'EMOM',min:12,h:'4 voltas, uma estação por minuto',l:['Min 1: {6|10|14} flexões','Min 2: {20|30|40} s de prancha','Min 3: {10|14|18} pontes de glúteo'],mov:'empurrar core levantar',ex:'flexao prancha gluteo',d:'Pouco impacto: capriche na posição.'},
+ {id:'c7',eq:0,t:'Controle total',fmt:'EMOM',min:15,h:'5 voltas, uma estação por minuto',l:['Min 1: {10|14|18} pontes de glúteo','Min 2: {20|30|40} s de prancha','Min 3: {40|45|50} s de caminhada rápida'],mov:'levantar core',ex:'gluteo prancha caminhada',d:'Baixo impacto, bom para dias de corpo pesado.'},
+ {id:'c8',eq:1,t:'Trio de halter',fmt:'AMRAP',min:15,l:['{8|12|15} kettlebell swings','{6|9|12} agachamentos goblet','{4|6|8} push press com halteres'],mov:'levantar agachar empurrar',ex:'swing agacho desenv',d:'Use uma carga que permita fazer a primeira rodada sem soltar.'},
+ {id:'c9',eq:1,t:'Barra na meta',fmt:'EMOM',min:20,h:'5 voltas, uma estação por minuto',l:['Min 1: {3 barras com elástico|5 barras fixas|8 barras fixas}','Min 2: {6|10|15} flexões','Min 3: {10|15|20} kettlebell swings','Min 4: descanso'],mov:'puxar empurrar levantar',ex:'barra flexao swing',d:'Pare a barra uma repetição antes de falhar.'},
+ {id:'c10',eq:1,t:'Um braço só',fmt:'For Time',min:15,h:'{12-9-6|18-12-9|21-15-9} repetições, com teto de 15 min',l:['Snatch com halter, alternando os braços','Afundos segurando o halter'],mov:'levantar agachar',ex:'clean afundo',d:'O halter sobe rente ao corpo, com força do quadril.'},
+ {id:'c11',eq:1,t:'Costas de ferro',fmt:'AMRAP',min:14,l:['{5|8|10} remadas com halter por braço','{8|12|15} abdominais','{20|30|40} m de farmer walk'],mov:'puxar core',ex:'remada abdominal farmer',d:'Ombros longe das orelhas no farmer walk.'},
+ {id:'c12',eq:1,t:'Superior sem impacto',fmt:'EMOM',min:15,h:'5 voltas, uma estação por minuto',l:['Min 1: {8|10|12} remadas com o peito apoiado','Min 2: {8|10|12} supinos no chão, pegada neutra','Min 3: {20|30|40} s de prancha'],mov:'puxar empurrar core',ex:'remadaAp supinoNeutro prancha',d:'Carga moderada e movimento limpo.'},
+ {id:'c13',eq:1,t:'Chipper do box',fmt:'For Time',min:25,h:'Uma vez a lista, com teto de 25 min',l:['{500|750|1000} m de remo','{20|30|40} wall balls','{10|15|20} box jumps','{400|600|800} m de corrida'],mov:'cardio agachar saltar',ex:'remo wallball boxjump runEasy',d:'Guarde perna para a corrida final.'},
+ {id:'c14',eq:1,t:'Barra leve, pulmão cheio',fmt:'AMRAP',min:20,l:['{3|5|7} power cleans com carga leve a moderada','{6|9|12} step-ups na caixa','{150|200|250} m de remo'],mov:'levantar agachar cardio',ex:'clean stepup remo',d:'Solte a barra entre repetições se a técnica cair.'},
+ {id:'c15',eq:1,t:'Força de perna',fmt:'Força',min:35,l:['Agachamento frontal: {4 × 6|5 × 5|5 × 3}, esforço 7, descanso de 2 min','Depois, 3 rounds: {8|10|12} wall balls e {20|30|45} s de prancha'],mov:'agachar core',ex:'agacho wallball prancha',d:'Suba a carga só se a última série ficou limpa.'},
+ {id:'c16',eq:1,t:'Puxa pesado',fmt:'Força',min:35,l:['Levantamento terra: {4 × 6|5 × 5|5 × 3}, esforço 7, descanso de 2 min','Depois, EMOM de 10 min: ímpar {3 barras com elástico|4 barras fixas|6 barras fixas}, par {6|10|12} flexões'],mov:'levantar puxar empurrar',ex:'terra barra flexao',d:'Coluna neutra em todas as repetições do terra.'},
+ {id:'c17',eq:1,t:'Bike e barra',fmt:'AMRAP',min:16,l:['{8|10|12} calorias na bike','{6|8|10} push press','{8 elevações de joelhos deitado|6 elevações de joelhos na barra|8 toes-to-bar}'],mov:'cardio empurrar core',ex:'zona2 desenv abdominal ganchobarra',d:'Bike forte, barra controlada.'}
+];
+const HYS=[
+ {id:'h1',eq:1,t:'Corrida cansada',min:'{30|40|50}',km:'{3|4|5}',h:'{3|4|5} voltas, sem descanso',l:['1 km em ritmo de prova','{12|16|20} wall balls','{20|30|40} m de sandbag lunges'],est:'lunge wall',ex:'runEasy wallball afundo',d:'O objetivo é correr igual do primeiro ao último quilômetro.'},
+ {id:'h2',eq:1,t:'Trenó e pulmão',min:'{30|38|45}',km:'{1.2|1.6|2}',h:'{3|4|5} voltas, 90 s entre elas',l:['500 m de SkiErg','25 m de sled push','25 m de sled pull','400 m de corrida'],est:'ski push pull',ex:'ski runEasy sled',d:'Passos curtos no trenó, sem parar no meio.'},
+ {id:'h3',eq:1,t:'Primeira metade da prova',min:'{35|42|48}',km:'{2|3|4}',h:'Uma vez a lista, com {500 m|750 m|1 km} de corrida antes de cada estação',l:['{500|750|1000} m de SkiErg','50 m de sled push','50 m de sled pull','{30|50|80} m de burpee broad jump'],est:'ski push pull bbj',ex:'ski runEasy sled burpee',d:'Anote os tempos para comparar no mês que vem.'},
+ {id:'h4',eq:1,t:'Segunda metade da prova',min:'{35|42|48}',km:'{2|3|4}',h:'Uma vez a lista, com {500 m|750 m|1 km} de corrida antes de cada estação',l:['{500|750|1000} m de remo','{100|150|200} m de farmers carry','{40|70|100} m de sandbag lunges','{40|70|100} wall balls'],est:'row farm lunge wall',ex:'runEasy remo farmer afundo wallball',d:'Quebre os wall balls em séries desde o começo.'},
+ {id:'h5',eq:1,t:'Força de estação',min:'{30|35|40}',km:'0',h:'{3|4|5} voltas, 2 min entre elas',l:['25 m de sled push pesado','25 m de sled pull pesado','{60|80|100} m de farmers carry'],est:'push pull farm',ex:'sled farmer',d:'Dia de carga, sem corrida.'},
+ {id:'h6',eq:1,t:'Perna poupada',min:'{25|35|40}',km:'0',h:'{3|4|5} voltas, 1 min entre elas',l:['500 m de SkiErg','500 m de remo','{60|80|100} m de farmers carry'],est:'ski row farm',ex:'ski remo farmer',d:'Bom para quando a perna já trabalhou no dia.'},
+ {id:'h7',eq:0,t:'Hyrox sem equipamento',min:'{30|42|55}',km:'{3|4|5}',h:'{3|4|5} voltas, sem descanso',l:['1 km de corrida','{8|12|16} burpee broad jumps','{20|30|40} afundos alternados','{15|25|35} agachamentos'],est:'bbj lunge',ex:'runEasy burpee afundo agacho',d:'Uma mochila com peso deixa os afundos mais parecidos com a prova.'},
+ {id:'h8',eq:0,t:'Corre e carrega',min:'{22|30|38}',km:'{1.6|2.4|3.2}',h:'{4|6|8} voltas, 60 s entre elas',l:['400 m de corrida forte','100 m carregando dois galões ou mochilas'],est:'farm',ex:'runEasy farmer',d:'Pegada firme e tronco ereto no carregamento.'},
+ {id:'h9',eq:0,t:'Quilômetros de prova',min:'{25|32|45}',km:'{3|4|6}',h:'{3|4|6} repetições, 90 s entre elas',l:['1 km no ritmo que você quer fazer na prova'],est:'',ex:'runEasy',d:'Metade da prova é corrida: este treino vale muito.'}
+];
+/* cargas que não estão na biblioteca de exercícios */
+const XBLK={lombar:['remo'],joelho:['salto'],tornozelo:['salto'],ombro:['ski','ganchobarra'],braco:['ski','remo','ganchobarra','farmer'],cervical:[]};
+let SG={i:0,sc:null,eq:null,open:null};
+const lv=(t,n)=>String(t).replace(/\{([^}]+)\}/g,(_,a)=>{ const p=a.split('|'); return p[Math.min(n,p.length-1)]; });
+const words=t=>String(t||'').split(' ').filter(Boolean);
+function sugCtx(){
+  const k=todayKey(), S=daySession(k), ds=P.state.days[k], v=ds&&readiness(ds.readiness), lk=P.state.sessions[k], cb=comebackOn(P,k);
+  const ids=lk?(lk.exercises||[]).map(e=>e.id):S.blocks.flatMap(b=>b.it.map(x=>x[0]));
+  const plan=new Set(ids.flatMap(i=>EXM[i]?EXM[i].p:[]));
+  const base={beginner:0,return:0,intermediate:1,advanced:2}[P.level]; let sc=base==null?1:base;
+  if(cb) sc=0; else if(v&&v.cut) sc=Math.max(0,sc-1);
+  return {k,S,v,lk,cb,plan,sc,regs:restrRegions(P),rest:lk?lk.type==='descanso':S.isRest};
+}
+const exOK=(ex,regs)=>!ex.some(x=>regs.some(r=>x in RESTR[r].sub||(XBLK[r]||[]).includes(x)));
+function sugList(kind,c){
+  const eq=SG.eq==null?!!(P.locations||[]).some(l=>l==='full'||l==='limited'):SG.eq;
+  const src=kind==='crossfit'?WODS:HYS, lim=addDays(c.k,-7);
+  const done=new Set((P.state.activities||[]).filter(a=>a.sug&&a.dateKey>=lim).map(a=>a.sug));
+  const mus=w=>new Set(kind==='crossfit'?words(w.mov).flatMap(m=>MOV[m][1].p):[...(+lv(w.km,1)?RUNM.p:[]),...words(w.est).flatMap(m=>HYX[m][2].p)]);
+  const all=src.filter(w=>(eq||!w.eq)&&exOK(words(w.ex),c.regs)).map(w=>{ const m=[...mus(w)]; return {w,hit:m.filter(x=>c.plan.has(x)).length/(m.length||1)}; });
+  /* primeiro os que combinam com o dia; dentro deles, um por dia, em rodízio; os já feitos na semana vão para o fim */
+  const rank=x=>(done.has(x.w.id)?4:0)+(x.hit>Math.min(...all.filter(y=>!done.has(y.w.id)).map(y=>y.hit),1)+.34?2:0)+(eq&&!x.w.eq?1:0);
+  const day=Math.round(parseKey(c.k)/864e5), g={};
+  all.forEach(x=>{ const r=rank(x); (g[r]=g[r]||[]).push(x); });
+  return Object.keys(g).sort((a,b)=>a-b).flatMap(r=>{ const l=g[r], n=day%l.length; return [...l.slice(n),...l.slice(0,n)]; });
+}
+/* corrida: volume pelo histórico, intensidade pelo que você já fez e pelo treino do dia */
+function sugRuns(c){
+  const runs=(P.state.runs||[]).filter(r=>num(r.distance)>0&&r.dateKey<=c.k), r28=runs.filter(r=>r.dateKey>=addDays(c.k,-28)).map(r=>num(r.distance));
+  const def={beginner:3,return:3,intermediate:5,advanced:7}[P.level]||4, half=x=>Math.max(2,Math.round(x*2)/2);
+  let base=r28.length?r28.reduce((a,b)=>a+b,0)/r28.length:def; if(c.cb||(c.v&&c.v.cut)) base*=.7;
+  const top=r28.length?Math.max(...r28):def, pc=paces(P), has=+pc.vdot>0, km=x=>String(x).replace('.',',');
+  const hard=runs.some(r=>r.dateKey>=addDays(c.k,-3)&&['tiros','ritmo','prova'].includes(r.tipo))||(P.state.activities||[]).some(a=>a.dateKey>=addDays(c.k,-1)&&a.dateKey<=c.k&&['crossfit','hyrox'].includes(a.kind));
+  const legs=!c.rest&&['LOWER','LOWER2','FULL','FULLA','FULLB','METCON','RUN'].includes(c.S.arch), wkend=[0,6].includes(parseKey(c.k).getDay());
+  const E={id:'leve',tipo:'leve',t:'Corrida leve',km:half(base),l:[`${km(half(base))} km contínuos`,has?`Ritmo entre ${pc.easyA} e ${pc.easyB} por km`:'Ritmo em que dá para conversar'],d:'A maior parte dos quilômetros da semana deve ser assim.'};
+  const L={id:'longa',tipo:'longa',t:'Corrida longa',km:half(Math.min(base*1.4,top*1.1)),d:'Segure o começo. O ganho está em terminar inteiro.'}; L.l=[`${km(L.km)} km contínuos`,has?`Ritmo por volta de ${pc.longo} por km`:'Ritmo confortável do início ao fim'];
+  const n=[5,6,8][c.sc], T={id:'tiros',tipo:'tiros',t:'Tiros de 400 m',km:half(2.5+n*.6),l:['10 min leves para aquecer',`${n} × 400 m${has?` a ${pc.vo2} por km`:' fortes, esforço 8'}, com 90 s de trote`,'5 min leves para soltar'],d:'Todos os tiros no mesmo tempo. Se cair muito, pare.'};
+  const m=[8,10,12][c.sc], R={id:'ritmo',tipo:'ritmo',t:'Ritmo forte',km:half(4.5+c.sc),l:['10 min leves para aquecer',`2 × ${m} min${has?` a ${pc.limiar} por km`:' em ritmo forte, mas controlado, esforço 7'}, com 2 min de trote`,'5 min leves para soltar'],d:'Forte, sem virar prova: dá para falar frases curtas.'};
+  const safe=!hard&&!legs&&!c.cb&&!(c.v&&c.v.cut)&&P.level!=='beginner'&&!c.lk&&r28.length>=2;
+  const out=safe?(wkend?[L,E,T,R]:(hashStr(c.k)%2?[T,R,E]:[R,T,E])):(wkend&&!c.cb&&!(c.v&&c.v.cut)&&!hard?[E,L]:[E]);
+  c.runWhy=safe?(wkend?'Fim de semana sem treino pesado de perna: bom dia para volume.':'Você não fez corrida forte nos últimos dias e o treino de hoje poupa as pernas.')
+    :c.cb?'Você está em retomada: volume menor e ritmo leve.':(hard?'Você teve esforço forte há pouco. Hoje é dia de correr leve.':(legs?`O treino do plano hoje (${c.S.title}) já exige das pernas, então a corrida fica leve.`:(r28.length<2?'Ainda conheço pouco das suas corridas. Começo pelo leve e ajusto conforme você registra.':'Hoje o melhor é correr leve.')));
+  return out;
+}
+function sugWhy(kind,c,hit){
+  const a=[];
+  if(c.v&&c.v.cut===2) return ['d','Sua prontidão está comprometida. O melhor hoje é recuperar. Se for treinar mesmo assim, use a versão Iniciante e pare cedo.'];
+  if(c.lk&&!c.rest) a.push('Você já concluiu o treino do plano hoje. Se for fazer mais este, segure o esforço em 6.');
+  else if(c.rest) a.push('Hoje é descanso no seu plano. Se for treinar, segure o esforço em 6.');
+  else if(kind!=='corrida') a.push(hit<.34?`Escolhido para não repetir os músculos do seu treino de hoje (${c.S.title}).`:`Divide músculos com seu treino de hoje (${c.S.title}). Faça um ou outro, ou deixe um para amanhã.`);
+  if(kind==='corrida') a.push(c.runWhy);
+  if(c.cb&&kind!=='corrida') a.push('Versão Iniciante porque você está em retomada.');
+  else if(c.v&&c.v.cut&&kind!=='corrida') a.push('Reduzi a versão por causa da sua prontidão.');
+  if(c.regs.length) a.push(`Respeita sua restrição (${c.regs.map(r=>RESTR[r].lbl).join(', ')}).`);
+  return [c.v&&c.v.cut||c.cb?'w':'',a.join(' ')];
+}
+function curSug(kind){
+  const c=sugCtx();
+  if(kind==='corrida'){ if(!exOK(['runEasy'],c.regs)) return {c}; const L=sugRuns(c), w=L[SG.i%L.length]; return {c,w,n:L.length,hit:0}; }
+  const L=sugList(kind,c); if(!L.length) return {c};
+  const x=L[SG.i%L.length], sc=SG.sc==null?c.sc:SG.sc;
+  return {c,w:x.w,hit:x.hit,n:L.length,sc};
+}
+function sugCard(kind){
+  if(kind==='outro') return '';
+  const open=SG.open==null?kind!=='corrida':SG.open;
+  if(!open) return `<div class="card"><button class="btn full" data-sg="open">Sugerir ${kind==='corrida'?'a corrida':'o treino'} de hoje</button></div>`;
+  const {c,w,n,hit,sc}=curSug(kind), nm=kind==='corrida'?'corrida':AVK[kind].l;
+  const unk=P.restrictions&&!c.regs.length?`<div class="note d"><div><p>Você informou uma restrição que não reconheci ("${esc(P.restrictionsDesc)}"). Esta sugestão <b style="display:inline;letter-spacing:0;text-transform:none;font-size:inherit">não foi adaptada</b> a ela.</p></div></div>`:'';
+  const head=`<div class="card-h"><h3>Sugestão de hoje</h3><button class="btn tiny ghost" data-sg="close">Esconder</button></div>`;
+  const eq=SG.eq==null?!!(P.locations||[]).some(l=>l==='full'||l==='limited'):SG.eq;
+  const eqb=kind==='corrida'?'':`<button class="chip pk ${eq?'a':''}" data-sg="eq" aria-pressed="${eq}">${eq?'✓ Com equipamento':'Sem equipamento'}</button>`;
+  if(!w) return `<div class="card">${head}<p class="sm mut" style="margin:0">Não tenho um treino de ${nm} seguro para a sua restrição (${c.regs.map(r=>RESTR[r].lbl).join(', ')})${kind==='hyrox'&&!eq?' sem equipamento':''}. Uma opção de baixo impacto: 30 a 40 min de bicicleta ou caminhada plana, em ritmo de conversa. Se doer, pare.</p><div class="chips">${eqb}</div></div>`;
+  const [cls,why]=sugWhy(kind,c,hit), g=t=>esc(lv(t,sc||0));
+  const min=kind==='corrida'?'':lv(w.min,sc);
+  return `<div class="card">${head}
+    <h2 style="font-size:23px">${esc(w.t)}</h2>
+    <div class="chips" style="margin-top:8px"><span class="chip a"><b>${kind==='corrida'?`${String(w.km).replace('.',',')} km`:(kind==='crossfit'?`${w.fmt} ${w.min} min`:`cerca de ${min} min`)}</b></span>${kind==='hyrox'&&+lv(w.km,sc)?`<span class="chip">${lv(w.km,sc).replace('.',',')} km de corrida</span>`:''}</div>
+    ${w.h?`<p class="sm" style="margin:12px 0 0"><b>${g(w.h)}</b></p>`:''}
+    <ul style="margin:10px 0 0;padding-left:20px;line-height:1.75">${w.l.map(x=>`<li>${g(x)}</li>`).join('')}</ul>
+    <p class="sm mut" style="margin:10px 0 0">${esc(w.d)}${kind==='corrida'?'':' Aqueça uns 8 min antes.'}</p>
+    <div class="note ${cls}"><div><p>${esc(why)}</p></div></div>${unk}
+    ${kind==='corrida'?'':`<div class="chips">${SCALES.map((x,i)=>`<button class="chip pk ${i===sc?'a':''}" data-sgsc="${i}" aria-pressed="${i===sc}">${x}</button>`).join('')}${eqb}</div>`}
+    <div class="row-btn"><button class="btn pri" data-sg="use" style="flex:2;font-size:14px;padding:13px">Usar este treino</button>${n>1?'<button class="btn" data-sg="next">Outra sugestão</button>':''}</div></div>`;
+}
+function useSug(){
+  const k=AV.kind, {w,sc}=curSug(k); if(!w) return;
+  const g=t=>lv(t,sc||0), f={date:AV.f.date};
+  if(k==='corrida') Object.assign(f,{km:String(w.km).replace('.',','),tipo:w.tipo,terrain:AV.f.terrain});
+  else if(k==='crossfit') Object.assign(f,{fmt:w.fmt,scale:SCALES[sc],min:String(w.min),wod:[w.t+(w.h?': '+g(w.h):''),...w.l.map(g)].join('\n')});
+  else Object.assign(f,{km:+g(w.km)?g(w.km).replace('.',','):'',note:`${w.t} (${SCALES[sc]})`});
+  AV={kind:k,f,sel:words(k==='crossfit'?w.mov:w.est),sug:k==='corrida'?null:w.id}; SG.open=false; render();
+  const e=$('#avForm'); if(e) e.scrollIntoView({block:'start',behavior:'smooth'});
+  toast(k==='crossfit'?'Preenchido. Ao terminar, anote o resultado e salve.':(k==='hyrox'?'Preenchido. Ao terminar, anote o tempo e salve.':'Preenchido. Ao terminar, ajuste a distância, anote o tempo e salve.'));
+}
+/* O rascunho sobrevive se o celular fechar o app no meio do treino. */
+const avKey=()=>'treino_simples_avulso_'+(USER?USER.uid:'local');
+function avKeep(){ try{ localStorage.setItem(avKey(),JSON.stringify({day:todayKey(),AV,open:SG.open})); }catch(e){} }
+function avLoad(){ AV={kind:'corrida',f:{},sel:[]}; SG={i:0,sc:null,eq:null,open:null};
+  try{ const d=JSON.parse(localStorage.getItem(avKey())||'null'); if(d&&d.day===todayKey()&&d.AV&&AVK[d.AV.kind]&&d.AV.f&&Array.isArray(d.AV.sel)){ AV=d.AV; SG.open=d.open==null?null:d.open; } }catch(e){} }
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-sg],[data-sgsc]'); if(!t||!P) return;
+  if(t.dataset.sgsc){ SG.sc=+t.dataset.sgsc; return render(); }
+  const a=t.dataset.sg;
+  if(a==='use') return useSug();
+  if(a==='open') SG.open=true; else if(a==='close') SG.open=false; else if(a==='next') SG.i++; else if(a==='eq'){ const cur=SG.eq==null?!!(P.locations||[]).some(l=>l==='full'||l==='limited'):SG.eq; SG.eq=!cur; SG.i=0; }
+  render();
 });
 
 /* ================================================================
@@ -2544,7 +2694,8 @@ function pruneDays(days){
   return out;
 }
 /* Marca a hora da última mudança de cada dia, para saber qual aparelho tem a versão mais nova. */
-let DAYSNAP={}, LASTREV=null, BASE={};
+let DAYSNAP={}, LASTREV=null, BASE={}, SAVESEQ=0;
+const pendKey=()=>cacheKey()+'_pend';
 const dayBody=d=>{ const {t,...r}=d||{}; return stable(r); };
 function snapDays(){ DAYSNAP={}; const d=(DB.profiles[0]||{state:{}}).state.days||{}; Object.keys(d).forEach(k=>DAYSNAP[k]=dayBody(d[k])); }
 function stampDays(){
@@ -2582,7 +2733,17 @@ async function refreshCloud(){
       const el=document.activeElement, typing=el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName);
       if(!typing&&!$('#ovl').classList.contains('on')) render(); } }catch(e){} finally{ REFRESHING=false; }
 }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshCloud(); });
+/* ao sair do app, envia na hora em vez de esperar */
+const flushCloud=()=>{ if(USER&&SYNC_STATE==='pending'){ clearTimeout(SYNC_T); pushCloud(); } };
+document.addEventListener('visibilitychange',()=>{ document.hidden?flushCloud():refreshCloud(); });
+window.addEventListener('pagehide',flushCloud);
+/* Retoma o que ficou por enviar da última vez. */
+async function resumePending(){
+  const m=await Store.get(pendKey()); if(!m) return false;
+  const c=migrate(await Store.get(cacheKey())); if(!c) return false;
+  DB=c; SYNCED=m.S||{}; LASTREV=m.L||null; BASE=m.B||{}; afterLoad(); setSync('pending');
+  clearTimeout(SYNC_T); SYNC_T=setTimeout(pushCloud,50); return true;
+}
 window.addEventListener('focus',refreshCloud);
 let PUSHING=null, PUSH_AGAIN=false;
 function pushCloud(){
@@ -2592,7 +2753,7 @@ function pushCloud(){
 }
 async function doPush(){
   if(!DB.profiles[0]||!USER||!FS) return;
-  const uref=FS.collection('users').doc(USER.uid);
+  const uref=FS.collection('users').doc(USER.uid), seq=SAVESEQ, pk=pendKey();
   let merged=false;
   try{ merged=await pullIfNewer(); }catch(e){ setSync('err'); clearTimeout(SYNC_T); SYNC_T=setTimeout(pushCloud,15000); return; }
   if(!USER) return;
@@ -2611,6 +2772,7 @@ async function doPush(){
       await b.commit();
     }
     SYNCED=next; LASTREV=rev; BASE=profFields(prof); setSync('ok');
+    if(seq===SAVESEQ) Store.set(pk,null); else Store.set(pk,{S:SYNCED,L:LASTREV,B:BASE});
     if(merged){ Store.set(cacheKey(),DB); const el=document.activeElement; if(!(el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName))&&!$('#ovl').classList.contains('on')) render(); }
   }catch(e){
     console.error('sync',e); setSync('err');
@@ -2712,7 +2874,7 @@ function renderCloudError(msg,allowLocal){
     ${USER?`<button class="lnk" data-auth="logout" style="margin-top:8px">Sair da conta</button>`:''}</div>`);
 }
 function afterLoad(){
-  P=DB.profiles[0]; DB.activeId=P.id; SEL=todayKey(); TAB='hoje'; snapDays();
+  P=DB.profiles[0]; DB.activeId=P.id; SEL=todayKey(); TAB='hoje'; snapDays(); avLoad();
   if(checkComeback(P)) save(); else setSync('ok');
   render();
   const c=comebackOn(P,todayKey());
@@ -2731,11 +2893,13 @@ async function onUser(u){
   let r=null;
   try{ r=await pullCloud(u.uid); }
   catch(e){
+    if(await resumePending()) return;
     const cached=migrate(await Store.get(cacheKey()));
     if(cached){ DB=cached; SYNCED={}; LASTREV=null; BASE=profFields(DB.profiles[0]); afterLoad(); setSync('pending');
       clearTimeout(SYNC_T); SYNC_T=setTimeout(pushCloud,5000); return; }
     return renderCloudError('Não foi possível carregar seus treinos. Confira a internet e tente de novo.',false);
   }
+  if(await resumePending()) return;
   if(r.exists){ DB=migrate(r.db); afterLoad(); return; }
   /* conta nova: oferece trazer o perfil da versão sem conta, se houver */
   const local=migrate(await Store.get(KEY))||migrate(await Store.get(KEY_LEGACY));
