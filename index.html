@@ -205,12 +205,12 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;
   background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);
-  border-top:1px solid var(--line);display:none;grid-template-columns:repeat(5,1fr);
+  border-top:1px solid var(--line);display:none;grid-template-columns:repeat(6,minmax(0,1fr));
   padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs.on{display:grid}
 nav.tabs button{background:none;padding:9px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);position:relative;border-radius:0}
 nav.tabs button em{font-size:17px;font-style:normal;line-height:1}
-nav.tabs button span{font-family:var(--ff-d);font-size:10px;letter-spacing:.11em;text-transform:uppercase}
+nav.tabs button span{font-family:var(--ff-d);font-size:10px;letter-spacing:.02em;text-transform:uppercase}
 nav.tabs button.on{color:var(--accent)}
 nav.tabs button.on::before{content:'';position:absolute;top:0;left:24%;right:24%;height:2px;background:var(--accent)}
 
@@ -243,11 +243,17 @@ canvas{display:block;max-width:100%}
 .auth-ok{color:var(--ok);font-size:13px;margin:10px 0 0}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:0 auto 14px;animation:rot .8s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+.seg button{background:var(--surface2);border:1px solid var(--line);color:var(--muted);padding:10px 2px;font-size:13px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px}
+.seg button em{font-style:normal;font-size:16px;line-height:1}
+.seg button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.chip.pk{padding:9px 11px;font-size:12px;white-space:normal;text-align:left}
 .foot{text-align:center;padding:24px 0 10px;font-family:var(--ff-m);font-size:10.5px;color:var(--muted)}
 .view{display:none}
 .view.on{display:block;animation:fade .28s}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
+@media(max-width:360px){nav.tabs button span{font-size:8.5px;letter-spacing:0}}
 @media(min-width:620px){.themes{grid-template-columns:repeat(4,1fr)}.mark{font-size:56px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -262,6 +268,7 @@ canvas{display:block;max-width:100%}
 <nav class="tabs" id="tabs">
   <button data-tab="hoje" class="on"><em>&#9672;</em><span>Hoje</span></button>
   <button data-tab="semana"><em>&#9638;</em><span>Semana</span></button>
+  <button data-tab="avulsos"><em>&#43;</em><span>Avulsos</span></button>
   <button data-tab="evolucao"><em>&#9721;</em><span>Evolução</span></button>
   <button data-tab="historico"><em>&#8801;</em><span>Histórico</span></button>
   <button data-tab="perfis"><em>&#9673;</em><span>Perfis</span></button>
@@ -982,6 +989,64 @@ function daySession(k){
 }
 
 /* ================================================================
+   9c. MÚSCULOS TRABALHADOS
+   Cada exercício aponta os músculos principais (p) e auxiliares (s).
+   A silhueta é desenhada por metades e espelhada.
+   ================================================================ */
+const MUSC={peito:'Peito',ombro:'Ombros',ombroP:'Ombro posterior',biceps:'Bíceps',triceps:'Tríceps',antebraco:'Antebraços',
+  abdomen:'Abdômen',obliquo:'Oblíquos',trapezio:'Trapézio',dorsal:'Costas',lombar:'Lombar',gluteo:'Glúteos',
+  quadriceps:'Quadríceps',adutor:'Adutores',posterior:'Posterior de coxa',panturrilha:'Panturrilhas'};
+const M=(p,s)=>({p:p?p.split(' '):[],s:s?s.split(' '):[]});
+const EXM={
+ gluteo:M('gluteo','posterior'),remadaAp:M('dorsal','ombroP biceps trapezio'),supinoNeutro:M('peito triceps','ombro'),baixoImpacto:M('quadriceps','gluteo panturrilha'),
+ agacho:M('quadriceps gluteo','adutor lombar abdomen'),terra:M('gluteo posterior lombar','dorsal trapezio antebraco quadriceps'),stiff:M('posterior gluteo','lombar'),
+ afundo:M('quadriceps gluteo','posterior adutor'),legpress:M('quadriceps','gluteo adutor'),flexora:M('posterior','panturrilha'),panturrilha:M('panturrilha'),
+ stepup:M('quadriceps gluteo','panturrilha'),supino:M('peito triceps','ombro'),inclinado:M('peito ombro','triceps'),desenv:M('ombro triceps','trapezio abdomen'),
+ triceps:M('triceps'),flexao:M('peito triceps','ombro abdomen'),barra:M('dorsal biceps','antebraco ombroP trapezio'),remada:M('dorsal trapezio','biceps ombroP lombar'),
+ puxada:M('dorsal','biceps ombroP'),rosca:M('biceps','antebraco'),facepull:M('ombroP trapezio'),abdominal:M('abdomen','obliquo'),prancha:M('abdomen','obliquo lombar'),
+ hollow:M('abdomen','obliquo'),pallof:M('obliquo abdomen'),abwheel:M('abdomen','dorsal obliquo'),burpee:M('peito quadriceps','triceps ombro abdomen panturrilha'),
+ swing:M('gluteo posterior','lombar ombro antebraco'),thruster:M('quadriceps ombro','gluteo triceps abdomen'),clean:M('gluteo posterior trapezio','quadriceps ombro lombar'),
+ wallball:M('quadriceps gluteo','ombro triceps'),boxjump:M('quadriceps gluteo','panturrilha'),farmer:M('antebraco trapezio','abdomen obliquo'),sled:M('quadriceps gluteo','panturrilha triceps'),
+ corda:M('ombro antebraco','abdomen dorsal'),runEasy:M('quadriceps panturrilha','posterior gluteo'),runLimiar:M('quadriceps panturrilha','posterior gluteo'),
+ runVO2:M('quadriceps posterior panturrilha','gluteo abdomen'),runLongo:M('quadriceps panturrilha','posterior gluteo'),ruck:M('quadriceps gluteo','trapezio lombar panturrilha'),
+ natacao:M('dorsal ombro','triceps abdomen peito'),mobQuadril:M(),mobToracica:M(),alongGeral:M(),respiracao:M(),caminhada:M(),zona2:M('quadriceps','gluteo panturrilha')
+};
+const BODY={
+ sil:'M0,42L9,42C9,55 10,61 14,64C24,69 38,70 47,76C57,82 61,94 62,108C64,124 69,138 71,152C75,170 79,186 81,203C85,211 85,223 80,231C76,234 72,229 70,220L69,206C63,190 57,174 55,156C52,141 49,127 47,116C45,131 41,146 38,160C38,172 43,184 45,200C48,222 47,250 41,276C38,288 38,297 39,306C42,324 39,344 32,362C30,372 30,380 33,387C37,393 36,398 29,398L18,398C14,392 16,381 17,370C15,350 11,332 13,312C15,300 14,290 13,279C10,256 6,234 2,214L0,212Z',
+ f:{trapezio:'M10,61C20,67 32,70 40,75C28,77 16,77 6,80Z',
+  peito:'M2,84C14,78 28,79 39,86C43,93 43,103 39,110C29,119 12,119 2,112Z',
+  ombro:'M41,77C53,80 60,91 61,107C58,113 53,114 48,111C47,101 44,92 38,83Z',
+  biceps:'M49,116C55,115 60,118 62,126C66,138 67,146 65,151C61,153 57,149 55,142C52,132 50,124 49,116Z',
+  antebraco:'M57,157C62,153 69,154 71,159C75,173 78,188 79,201C76,205 73,205 70,202C64,188 58,173 57,157Z',
+  abdomen:'M1.5,119C8,122 13,122 17,120C20,140 19,165 15,186C11,198 6,205 1.5,207Z',
+  obliquo:'M20.5,120C28,119 36,115 43,111C42,130 37,145 36,159C36,171 39,181 41,189C33,186 23,190 18.5,187C22,166 23,140 20.5,120Z',
+  quadriceps:'M42,196C46,218 45,250 39,273C35,282 23,282 18,274C15,254 14,234 14,217C22,204 32,198 42,196Z',
+  adutor:'M11,214C12,232 13,250 15,266C10,252 6,234 4,217Z',
+  panturrilha:'M36,304C40,322 37,342 31,356C27,342 28,322 31,306ZM16,308C20,320 21,340 19,354C16,340 13,322 16,308Z'},
+ b:{trapezio:'M1,52L9,54C10,62 26,69 40,75C30,83 21,97 12,118L1,140Z',
+  ombroP:'M43,77C54,81 60,92 61,107C57,113 52,112 48,108C44,100 38,94 32,89Z',
+  dorsal:'M29,92C37,98 44,106 46,115C44,132 40,146 37,158C28,159 18,157 9,165L4,142C14,122 21,107 29,92Z',
+  triceps:'M49,115C56,115 61,118 63,126C67,138 68,146 66,152C61,154 57,150 55,143C52,132 50,124 49,115Z',
+  antebraco:'M57,157C62,154 69,155 71,160C75,173 78,188 79,201C76,205 73,205 70,202C64,188 58,173 57,157Z',
+  lombar:'M1.5,150L7,169C16,161 27,161 36,162C36,172 39,180 41,187C28,182 13,185 1.5,194Z',
+  gluteo:'M1.5,199C13,187 30,185 42,191C47,205 47,218 43,228C31,238 11,236 2,226Z',
+  posterior:'M6,235C16,242 33,240 44,232C45,250 41,266 38,281C31,288 22,287 16,281C13,266 8,250 6,235Z',
+  panturrilha:'M17,300C24,293 34,293 38,300C43,318 40,336 33,354C28,359 22,357 19,350C14,334 13,316 17,300Z'}
+};
+const LINES={f:'M0,86L0,114M0,122L0,204M2,140L17,139M2,159L18,158M2,178L16,177M28,212C27,234 27,254 28,272',b:'M0,60L0,196M0,200L0,232M26,244C26,258 26,270 27,282M27,300C27,318 27,334 27,350'};
+function bodySVG(p,s){
+  const fig=(k,cx,lbl)=>{
+    const half=`<path d="${BODY.sil}" fill="var(--line)"/>`+Object.entries(BODY[k]).map(([m,d])=>
+      `<path d="${d}" fill="${p.has(m)?'var(--accent)':(s.has(m)?'color-mix(in srgb,var(--accent) 42%,var(--surface2))':'var(--surface2)')}" stroke="var(--surface)" stroke-width="1.1"/>`).join('')+
+      `<path d="${LINES[k]}" fill="none" stroke="var(--surface)" stroke-width="1.1"/>`;
+    return `<g transform="translate(${cx},0)"><ellipse cx="0" cy="27" rx="16.5" ry="21" fill="var(--line)"/>
+      <g>${half}</g><g transform="scale(-1,1)">${half}</g>
+      <text x="0" y="418" text-anchor="middle" fill="var(--muted)" style="font:600 12px var(--ff-d);letter-spacing:.12em">${lbl}</text></g>`; };
+  const nm=x=>[...x].map(m=>MUSC[m].toLowerCase()).join(', ');
+  return `<svg viewBox="0 0 380 424" style="display:block;width:100%;max-width:340px;margin:0 auto" role="img" aria-label="Principais: ${nm(p)||'nenhum'}. Auxiliares: ${nm(s)||'nenhum'}.">${fig('f',95,'FRENTE')}${fig('b',285,'COSTAS')}</svg>`;
+}
+
+/* ================================================================
    10. ZONAS DE CORRIDA
    Deriva os ritmos de treino do tempo real informado pela pessoa.
    ================================================================ */
@@ -1407,7 +1472,8 @@ function viewHoje(){
       ${lk?'<span class="chip g"><b>CONCLUÍDO</b></span>':''}
     </div></div>`;
 
-  if(lk) return h+lockedView(SEL);
+  h+=extrasCard(SEL);
+  if(lk) return h+lockedView(SEL)+muscleCard(SEL,S);
 
   const CBv=comebackOn(P,SEL);
   if(CBv){
@@ -1518,6 +1584,7 @@ function viewHoje(){
       ? 'Ao salvar, o dia vira um registro imutável e fica bloqueado contra alterações.'
       : (!okWarm?'Conclua o aquecimento para liberar o salvamento.':`Faltam ${tot-dn} ${tot-dn===1?'item':'itens'} do bloco principal.`)}</p>
     <p class="xs mut center" style="margin:6px 0 0">Marcações, cargas e RPE ficam salvos como rascunho automaticamente.</p></div>`;
+  h+=muscleCard(SEL,S,ds);
   return h;
 }
 function lockedView(k){
@@ -1566,48 +1633,174 @@ function viewSemana(){
       <div class="stat"><b>${corridas}</b><span>Corridas</span></div>
       <div class="stat"><b>${atividades}</b><span>Atividades</span></div>
     </div></div>`;
-  h+=`<div class="card"><div class="card-h"><h3>Registrar corrida</h3>
-      <span class="chip">independente</span></div>
-    <p class="xs mut" style="margin:0 0 10px">A corrida entra no histórico sem concluir nem apagar o treino do dia.</p>
-    <div class="grid2">
-      <div class="fld"><label class="fl">Data</label><input type="date" id="rD" value="${SEL}"></div>
-      <div class="fld"><label class="fl">Distância em km</label><input id="rK" inputmode="decimal" placeholder="5,0"></div>
-      <div class="fld"><label class="fl">Tempo mm:ss</label><input id="rT" placeholder="28:30"></div>
-      <div class="fld"><label class="fl">RPE 1–10</label><input id="rR" type="number" min="1" max="10" placeholder="6"></div>
-    </div>
-    <div class="fld" style="margin-top:10px"><label class="fl">Terreno</label>
-      <select id="rG"><option value="rua">Rua</option><option value="esteira">Esteira</option>
-      <option value="pista">Pista</option><option value="trilha">Trilha</option></select></div>
-    <button class="btn pri full" data-act="runSave" style="margin-top:12px">Salvar corrida</button></div>`;
-  h+=`<div class="card"><div class="card-h"><h3>Registrar atividade</h3>
-      <span class="chip">independente</span></div>
-    <p class="xs mut" style="margin:0 0 10px">Para qualquer atividade física fora do plano — futebol, natação livre, bike, luta, o que for. Não altera o treino do dia.</p>
-    <div class="fld"><label class="fl">O que você fez</label><input id="aN" placeholder="Ex.: futebol, bike, natação livre"></div>
-    <div class="grid2" style="margin-top:10px">
-      <div class="fld"><label class="fl">Data</label><input type="date" id="aD" value="${SEL}"></div>
-      <div class="fld"><label class="fl">Duração em minutos</label><input id="aM" type="number" min="1" inputmode="numeric" placeholder="60"></div>
-    </div>
-    <div class="fld" style="margin-top:10px"><label class="fl">Intensidade percebida (RPE 1–10)</label>
-      <input id="aR" type="number" min="1" max="10" inputmode="numeric" placeholder="6"></div>
-    <div class="fld" style="margin-top:10px"><label class="fl">Observação · opcional</label>
-      <input id="aO" placeholder="Ex.: pelada com os amigos, ritmo leve"></div>
-    <button class="btn pri full" data-act="activitySave" style="margin-top:12px">Salvar atividade</button></div>`;
+  h+=`<div class="card"><button class="btn full" data-tab="avulsos">+ Registrar corrida, CrossFit ou Hyrox</button></div>`;
   return h;
 }
 
 /* ================================================================
-   16b. ATIVIDADE LIVRE
-   Registro solto de qualquer esforço físico fora do plano do dia.
-   Não conclui nem interfere na sessão programada.
+   16b. TREINOS AVULSOS
+   Corrida, CrossFit, Hyrox ou outra atividade, fora do plano do dia.
+   Nunca conclui nem altera a sessão programada. Corridas ficam em
+   state.runs; o resto em state.activities, com o campo kind.
    ================================================================ */
-function saveActivity(){
-  const name=$('#aN').value.trim(), d=$('#aD').value, min=$('#aM').value;
-  if(!name||!d||!min) return toast('Preencha o nome, a data e a duração');
-  P.state.activities=P.state.activities||[];
-  P.state.activities.push({id:uid(),date:new Date().toISOString(),dateKey:d,
-    name,minutes:min,rpe:$('#aR').value||'',note:$('#aO').value.trim()});
-  save(); render(); toast('Atividade registrada');
+const AVK={corrida:{l:'Corrida',ic:'➤'},crossfit:{l:'CrossFit',ic:'◈'},hyrox:{l:'Hyrox',ic:'⬢'},outro:{l:'Outro',ic:'◆'}};
+const MOV={agachar:['Agachar',M('quadriceps gluteo','adutor lombar')],levantar:['Levantar do chão',M('gluteo posterior trapezio','lombar antebraco')],
+  empurrar:['Empurrar',M('ombro triceps','peito')],puxar:['Puxar ou barra',M('dorsal biceps','antebraco ombroP')],saltar:['Saltos e burpees',M('quadriceps panturrilha','peito triceps')],
+  core:['Abdômen',M('abdomen','obliquo')],cardio:['Corrida, remo ou bike',M('quadriceps','panturrilha posterior')]};
+const HYX={ski:['SkiErg','1000 m',M('dorsal triceps','abdomen ombro')],push:['Sled push','50 m',M('quadriceps gluteo','panturrilha triceps')],pull:['Sled pull','50 m',M('dorsal biceps posterior','antebraco gluteo')],
+  bbj:['Burpee broad jump','80 m',M('quadriceps peito','triceps panturrilha')],row:['Remo','1000 m',M('dorsal quadriceps','biceps posterior')],farm:['Farmers carry','200 m',M('antebraco trapezio','obliquo')],
+  lunge:['Sandbag lunges','100 m',M('quadriceps gluteo','posterior adutor')],wall:['Wall balls','100 reps',M('quadriceps ombro','gluteo triceps')]};
+const RUNM=M('quadriceps panturrilha','posterior gluteo');
+const OUTM=[[/futebol|futsal|pelada|basquete|volei|handebol|tenis|padel|beach/,M('quadriceps panturrilha','posterior gluteo adutor')],[/bike|bicicl|pedal|cicl|spinning/,M('quadriceps','gluteo panturrilha posterior')],
+  [/nata|nado|piscina/,M('dorsal ombro','triceps abdomen peito')],[/luta|jiu|judo|boxe|muay|mma|karate|krav/,M('ombro abdomen','dorsal antebraco quadriceps')],
+  [/remo|caiaque|canoa|stand ?up/,M('dorsal','biceps abdomen ombro')],[/caminh|trilha|trekking|marcha|escada/,M('quadriceps','gluteo panturrilha')]];
+let AV={kind:'corrida',f:{},sel:[]};
+const num=v=>parseFloat(String(v==null?'':v).replace(',','.'))||0;
+/* digita só números: 2740 vira 27:40, 11230 vira 1:12:30 */
+function maskTime(v){ const d=String(v).replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,6);
+  if(d.length<3) return d; const s=d.slice(-2), m=d.slice(-4,-2), h=d.slice(0,-4); return (h?h+':':'')+m+':'+s; }
+const okTime=t=>/^(\d+:)?\d{1,2}:[0-5]\d$/.test(t||'')&&(String(t).split(':').length<3||+String(t).split(':')[1]<60)&&timeToSec(t)>0;
+function extrasOf(k){ return [...(P.state.runs||[]).filter(r=>r.dateKey===k).map(d=>({t:'r',d})),...(P.state.activities||[]).filter(a=>a.dateKey===k).map(d=>({t:'a',d}))]; }
+function recMusc(x){
+  if(x.t==='r') return [RUNM];
+  const a=x.d;
+  if(a.kind==='crossfit') return (a.mov||[]).filter(m=>MOV[m]).map(m=>MOV[m][1]);
+  if(a.kind==='hyrox') return [...(num(a.km)?[RUNM]:[]),...(a.est||[]).filter(m=>HYX[m]).map(m=>HYX[m][2])];
+  const n=deburr(a.name), hit=OUTM.find(([re])=>re.test(n)); return hit?[hit[1]]:(/corrida|correr/.test(n)?[RUNM]:[]);
 }
+function recLi(x,noDate){
+  const d=x.d, dt=noDate?'':fmtBR(d.dateKey)+' · ', rp=d.rpe?` · RPE ${esc(d.rpe)}`:'';
+  let ic,ti,sub,r1,r2;
+  if(x.t==='r'){ const km=num(d.distance), s=timeToSec(d.time);
+    ic=AVK.corrida.ic; ti=`Corrida ${km.toFixed(km%1&&(km*10)%1?2:1).replace('.',',')} km`; sub=`${dt}${esc(d.time)}${d.tipo?` · ${esc(d.tipo)}`:''} · ${esc(d.terrain||'rua')}${rp}${d.note?` · ${esc(d.note)}`:''}`;
+    r1=km&&s?mmss(s/km):'—'; r2='por km';
+  }else{ const k=AVK[d.kind]?d.kind:'outro'; ic=AVK[k].ic; ti=esc(d.name);
+    const ex=[d.fmt,d.scale,d.result&&`resultado: ${d.result}`,num(d.km)?`${String(d.km).replace('.',',')} km corridos`:'',d.est&&d.est.length?`${d.est.length} de 8 estações`:'',d.wod,d.note].filter(Boolean).map(esc);
+    sub=`${dt}${k==='hyrox'?esc(d.time||''):esc(d.minutes)+' min'}${rp}${ex.length?' · '+ex.join(' · '):''}`;
+    r1=k==='hyrox'?esc(d.time||d.minutes):esc(d.minutes); r2=k==='hyrox'?'total':'min'; }
+  return `<div class="li"><div class="li-i" style="color:var(--accent2)">${ic}</div><div class="li-b"><b>${ti}</b><span>${sub}</span></div>
+    <div class="li-r"><b style="color:var(--accent)">${r1}</b><br>${r2}</div>
+    <button class="x" data-delrec="${esc(d.id)}" aria-label="Apagar registro">×</button></div>`;
+}
+/* cartão curto na aba Hoje */
+function extrasCard(k){
+  if(k>todayKey()) return '';
+  const xs=extrasOf(k);
+  return `<div class="card">${xs.length?`<div class="card-h"><h3>Também neste dia</h3></div>${xs.map(x=>recLi(x,true)).join('')}`:''}
+    <button class="btn full" data-avopen="${k}" ${xs.length?'style="margin-top:10px"':''}>+ Registrar corrida, CrossFit ou Hyrox</button></div>`;
+}
+function muscleCard(k,S,ds){
+  const lk=P.state.sessions[k], xs=extrasOf(k); let ids=[], mode='feito';
+  if(lk) ids=(lk.exercises||[]).filter(e=>e.completed!==false).map(e=>e.id);
+  else if(S) S.blocks.forEach((b,bi)=>b.it.forEach(([id],ii)=>{ if(ds.done[`${bi}_${ii}`]) ids.push(id); }));
+  if(!lk&&!ids.length&&!xs.length&&S){ mode='plano'; ids=S.blocks.flatMap(b=>b.it.map(x=>x[0])); }
+  const list=[...ids.map(i=>EXM[i]).filter(Boolean),...xs.flatMap(recMusc)];
+  const p=new Set(list.flatMap(m=>m.p)), s=new Set(list.flatMap(m=>m.s).filter(m=>!p.has(m)));
+  if(!p.size) return '';
+  const nm=x=>Object.keys(MUSC).filter(m=>x.has(m)).map(m=>MUSC[m]).join(', ');
+  const dot=c=>`<i style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:${c}"></i>`;
+  return `<div class="card" id="muscCard"><div class="card-h"><h3>${mode==='plano'?'Músculos deste treino':(lk||S.isRest?'Músculos trabalhados':'Trabalhados até agora')}</h3>
+      ${mode==='plano'?'<span class="chip">previsto</span>':''}</div>
+    ${bodySVG(p,s)}
+    <p class="sm" style="margin:12px 0 0">${dot('var(--accent)')}<b>Principais:</b> <span class="mut">${nm(p)}</span></p>
+    ${s.size?`<p class="sm" style="margin:6px 0 0">${dot('color-mix(in srgb,var(--accent) 42%,var(--surface2))')}<b>Auxiliares:</b> <span class="mut">${nm(s)}</span></p>`:''}
+    ${xs.length&&(ids.length||lk)?`<p class="xs mut" style="margin:8px 0 0">Inclui os treinos avulsos do dia.</p>`:''}</div>`;
+}
+function viewAvulsos(){
+  const f=AV.f, k=AV.kind, v=n=>esc(f[n]||''), dk=f.date||todayKey();
+  const fld=(n,l,ph,at='')=>`<div class="fld"><label class="fl" for="av-${n}">${l}</label><input id="av-${n}" data-av="${n}" value="${v(n)}" placeholder="${ph}" ${at}></div>`;
+  const sel=(n,l,o)=>`<div class="fld"><label class="fl" for="av-${n}">${l}</label><select id="av-${n}" data-av="${n}">${o.map(x=>`<option value="${x[0]}" ${(f[n]||o[0][0])===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`;
+  const date=`<div class="fld"><label class="fl" for="av-date">Data</label><input type="date" id="av-date" data-av="date" value="${esc(dk)}" max="${todayKey()}"></div>`;
+  const rpe=fld('rpe','Esforço 1–10','opcional','type="number" min="1" max="10" inputmode="numeric"');
+  const time=l=>fld('time',l,'só números','inputmode="numeric" autocomplete="off"');
+  const pick=(o,l)=>`<div class="fld" style="margin-top:12px"><span class="fl" style="display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-family:var(--ff-d)">${l}</span>
+    <div class="chips" style="margin-top:6px">${Object.keys(o).map(m=>`<button class="chip pk ${AV.sel.includes(m)?'a':''}" data-avsel="${m}" aria-pressed="${AV.sel.includes(m)}">${AV.sel.includes(m)?'✓ ':''}${o[m][0]}${k==='hyrox'?` · ${o[m][1]}`:''}</button>`).join('')}</div></div>`;
+  const gap='<div style="height:10px"></div>';
+  let form='';
+  if(k==='corrida') form=`<div class="grid2">${date}${fld('km','Distância em km','5,0','inputmode="decimal"')}${time('Tempo')}${rpe}
+      ${sel('tipo','Tipo',[['leve','Leve'],['longa','Longa'],['tiros','Tiros'],['ritmo','Ritmo forte'],['prova','Prova']])}${sel('terrain','Terreno',[['rua','Rua'],['esteira','Esteira'],['pista','Pista'],['trilha','Trilha']])}</div>
+      <p class="sm mut" id="avPace" style="margin:10px 0 14px;min-height:20px">${paceTxt()}</p>${fld('note','Observação · opcional','Ex.: antes do treino de força')}`;
+  else if(k==='crossfit') form=`<div class="grid2">${date}${fld('min','Duração em minutos','20','type="number" min="1" inputmode="numeric"')}
+      ${sel('fmt','Formato',[['AMRAP','AMRAP'],['For Time','For Time'],['EMOM','EMOM'],['Força','Força'],['Aula completa','Aula completa']])}${sel('scale','Versão',[['RX','RX'],['Scaled','Scaled'],['Iniciante','Iniciante']])}
+      ${fld('result','Resultado','opcional')}${rpe}</div>${gap}
+      <div class="fld"><label class="fl" for="av-wod">O WOD · opcional</label><textarea id="av-wod" data-av="wod" maxlength="400" placeholder="Ex.: 10 thrusters, 10 pull-ups, 200 m de corrida">${v('wod')}</textarea></div>
+      ${pick(MOV,'Movimentos · para marcar os músculos')}`;
+  else if(k==='hyrox') form=`<div class="grid2">${date}${time('Tempo total')}${fld('km','Corrida total em km','8','inputmode="decimal"')}${rpe}</div>
+      ${pick(HYX,'Estações feitas')}
+      <button class="btn tiny" data-avall="1" style="margin-top:10px">${AV.sel.length===8?'Desmarcar todas':'Prova completa: 8 km e 8 estações'}</button>${gap}${fld('note','Observação · opcional','Ex.: simulado em dupla')}`;
+  else form=`${fld('name','O que você fez','Ex.: futebol, bike, natação')}${gap}<div class="grid2">${date}${fld('min','Duração em minutos','60','type="number" min="1" inputmode="numeric"')}</div>${gap}<div class="grid2">${rpe}${fld('note','Observação · opcional','Ex.: pelada')}</div>`;
+
+  const mon=parseKey(todayKey()); mon.setDate(mon.getDate()-((mon.getDay()+6)%7)); const m0=iso(mon), wk=x=>x.d.dateKey>=m0&&x.d.dateKey<=todayKey();
+  const all=[...(P.state.runs||[]).map(d=>({t:'r',d})),...(P.state.activities||[]).map(d=>({t:'a',d}))].sort((a,b)=>b.d.dateKey.localeCompare(a.d.dateKey)||String(b.d.date||'').localeCompare(String(a.d.date||'')));
+  const w=all.filter(wk), km=w.reduce((a,x)=>a+num(x.t==='r'?x.d.distance:x.d.km),0), mi=w.reduce((a,x)=>a+(x.t==='r'?timeToSec(x.d.time)/60:num(x.d.minutes)),0);
+  return `<header class="bar"><div class="id"><b>Treinos avulsos</b><span>fora do plano, sem mexer no treino do dia</span></div></header>
+    <div class="card"><div class="seg">${Object.keys(AVK).map(x=>`<button class="${x===k?'on':''}" data-avk="${x}" aria-pressed="${x===k}"><em>${AVK[x].ic}</em>${AVK[x].l}</button>`).join('')}</div>
+      ${form}<button class="btn pri full" data-avsave="1" style="margin-top:14px">Salvar ${k==='outro'?'atividade':(k==='corrida'?'corrida':AVK[k].l)}</button>
+      ${k==='corrida'?`<button class="btn full ghost" data-avgpx="1" style="margin-top:10px">Importar arquivo GPX do Strava ou do relógio</button>`:''}</div>
+    <div class="card"><div class="card-h"><h3>Esta semana</h3></div><div class="stats" style="margin-top:0">
+      <div class="stat"><b>${w.length}</b><span>Avulsos</span></div><div class="stat"><b>${km.toFixed(1).replace('.',',')}</b><span>km</span></div><div class="stat"><b>${Math.round(mi)}</b><span>Minutos</span></div></div></div>
+    <div class="card"><div class="card-h"><h3>Últimos registros</h3></div>${all.slice(0,10).map(x=>recLi(x)).join('')||'<p class="mut sm" style="margin:0">Nada registrado ainda. Sua corrida da manhã entra aqui.</p>'}
+      ${all.length>10?`<button class="btn full" data-tab="historico" style="margin-top:10px">Ver todos no Histórico</button>`:''}</div>`;
+}
+function paceTxt(){ const km=num(AV.f.km), t=AV.f.time; return km>0&&okTime(t)?`Ritmo: ${mmss(timeToSec(t)/km)} por km`:'No tempo, digite só os números: 2740 vira 27:40.'; }
+function saveAvulso(){
+  const f=AV.f, k=AV.kind, dk=f.date||todayKey(), bad=(m,id)=>{ toast(m); const e=$('#av-'+id); if(e) e.focus(); };
+  if(!/^\d{4}-\d\d-\d\d$/.test(dk)||dk>todayKey()) return bad('Escolha uma data até hoje','date');
+  if(f.rpe&&!(num(f.rpe)>=1&&num(f.rpe)<=10)) return bad('O esforço vai de 1 a 10','rpe');
+  const base={id:uid(),date:new Date().toISOString(),dateKey:dk,rpe:f.rpe||'',note:(f.note||'').trim()};
+  if(k==='corrida'){
+    if(!(num(f.km)>0&&num(f.km)<=300)) return bad('Informe a distância em km','km');
+    if(!okTime(f.time)) return bad('Informe o tempo, por exemplo 27:40','time');
+    P.state.runs.push({...base,distance:String(num(f.km)),time:f.time,terrain:f.terrain||'rua',tipo:f.tipo||'leve'});
+  }else if(k==='hyrox'){
+    if(!okTime(f.time)) return bad('Informe o tempo total, por exemplo 1:12:30','time');
+    if(!AV.sel.length&&!num(f.km)) return toast('Marque as estações feitas ou informe a corrida');
+    P.state.activities.push({...base,kind:'hyrox',name:AV.sel.length===8&&num(f.km)>=8?'Hyrox completo':'Treino de Hyrox',time:f.time,minutes:String(Math.max(1,Math.round(timeToSec(f.time)/60))),km:f.km?String(num(f.km)):'',est:Object.keys(HYX).filter(x=>AV.sel.includes(x))});
+  }else{
+    if(k==='outro'&&!(f.name||'').trim()) return bad('Escreva o que você fez','name');
+    if(!(num(f.min)>0&&num(f.min)<=1440)) return bad('Informe a duração em minutos','min');
+    P.state.activities.push(k==='crossfit'
+      ?{...base,kind:k,name:'CrossFit',minutes:String(num(f.min)),fmt:f.fmt||'AMRAP',scale:f.scale||'RX',result:(f.result||'').trim(),wod:(f.wod||'').trim(),mov:Object.keys(MOV).filter(x=>AV.sel.includes(x))}
+      :{...base,kind:k,name:f.name.trim(),minutes:String(num(f.min))});
+  }
+  AV={kind:k,f:{},sel:[]}; save(); render(); toast(`${AVK[k].l==='Outro'?'Atividade':AVK[k].l} em ${fmtBR(dk)}: salvo`);
+}
+/* Lê um GPX exportado: distância pelo trajeto e tempo em movimento. */
+function readGPX(txt){
+  const x=new DOMParser().parseFromString(txt,'application/xml');
+  const pts=[...x.getElementsByTagNameNS('*','trkpt')].map(p=>{ const t=p.getElementsByTagNameNS('*','time')[0]; return {a:+p.getAttribute('lat'),o:+p.getAttribute('lon'),t:t?Date.parse(t.textContent):NaN}; });
+  if(pts.length<2) return null;
+  let m=0, mov=0; const R=Math.PI/180;
+  for(let i=1;i<pts.length;i++){ const p=pts[i-1], q=pts[i];
+    const h=Math.sin((q.a-p.a)*R/2)**2+Math.cos(p.a*R)*Math.cos(q.a*R)*Math.sin((q.o-p.o)*R/2)**2, d=2*6371000*Math.asin(Math.min(1,Math.sqrt(h))), dt=(q.t-p.t)/1000;
+    m+=d; if(dt>0&&d/dt>0.5) mov+=dt; }
+  if(!(m>50)||!(mov>0)) return null;
+  return {km:(m/1000).toFixed(2).replace('.',','),time:maskTime(tdigits(mov)),date:iso(new Date(pts[0].t))};
+}
+function tdigits(s){ s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?String(h):'')+String(m).padStart(2,'0')+String(x).padStart(2,'0'); }
+function importGPX(){
+  const inp=document.createElement('input'); inp.type='file'; inp.id='gpxFile'; inp.style.display='none'; document.body.appendChild(inp);
+  inp.onchange=()=>{ const f=inp.files[0]; inp.remove(); if(!f) return; const r=new FileReader();
+    r.onload=()=>{ let g=null; try{ g=readGPX(r.result); }catch(e){}
+      if(!g) return toast('Não encontrei uma corrida com tempo neste arquivo. Ele precisa ser .gpx');
+      AV.f={...AV.f,...g}; render(); toast('Corrida lida. Confira e toque em Salvar.'); };
+    r.readAsText(f); };
+  inp.click();
+}
+document.addEventListener('input',e=>{
+  const n=e.target.dataset&&e.target.dataset.av; if(!n) return;
+  if(n==='time') e.target.value=maskTime(e.target.value);
+  AV.f[n]=e.target.value; const pc=$('#avPace'); if(pc) pc.textContent=paceTxt();
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-avk],[data-avsel],[data-avall],[data-avsave],[data-avgpx],[data-avopen]'); if(!t||!P) return; const d=t.dataset;
+  if(d.avopen){ AV={kind:'corrida',f:d.avopen===todayKey()?{}:{date:d.avopen},sel:[]}; TAB='avulsos'; render(); window.scrollTo({top:0}); return; }
+  if(d.avk){ if(d.avk!==AV.kind) AV={kind:d.avk,f:{date:AV.f.date,rpe:AV.f.rpe,note:AV.f.note},sel:[]}; return render(); }
+  if(d.avsel){ const i=AV.sel.indexOf(d.avsel); i<0?AV.sel.push(d.avsel):AV.sel.splice(i,1); return render(); }
+  if(d.avall){ if(AV.sel.length===8) AV.sel=[]; else { AV.sel=Object.keys(HYX); AV.f.km='8'; } return render(); }
+  if(d.avgpx) return importGPX();
+  if(d.avsave) return saveAvulso();
+});
 
 /* ================================================================
    17. ABA EVOLUÇÃO
@@ -1678,7 +1871,7 @@ function viewHistorico(){
   items.sort((a,b)=>b.k.localeCompare(a.k));
   let h=`<header class="bar"><div class="id"><b>Histórico</b><span>${items.length} registros</span></div></header>`;
   if(!items.length){
-    h+=`<div class="card"><p class="mut sm" style="margin:0">Nada registrado ainda. Conclua o treino de hoje, registre um descanso ou salve uma corrida ou atividade para começar a linha do tempo.</p></div>`;
+    h+=`<div class="card"><p class="mut sm" style="margin:0">Nada registrado ainda. Conclua o treino de hoje, registre um descanso ou salve um treino avulso para começar a linha do tempo.</p></div>`;
     return h;
   }
   h+=`<div class="card"><div class="stats">
@@ -1694,20 +1887,7 @@ function viewHistorico(){
         <div class="li-i" style="color:${s.type==='descanso'?'var(--accent2)':'var(--ok)'}">${s.type==='descanso'?'○':'✓'}</div>
         <div class="li-b"><b>${esc(s.title)}</b><span>${fmtBR(s.date)} · ${LOCLBL[s.mode]||'—'} · ${(s.exercises||[]).length} itens${com?` · ${com} com carga`:''}</span></div>
         <div class="li-r">${esc(s.block||'')}<br>sem ${s.week||'—'}</div></div>`;
-    }else if(it.t==='r'){ const r=it.d, dist=parseFloat(String(r.distance).replace(',','.'))||0;
-      const pace=dist&&timeToSec(r.time)?mmss(timeToSec(r.time)/dist):'—';
-      h+=`<div class="li"><div class="li-i" style="color:var(--accent2)">▲</div>
-        <div class="li-b"><b>Corrida ${dist.toFixed(1)} km</b>
-          <span>${fmtBR(r.dateKey)} · ${esc(r.time)} · ${esc(r.terrain)}${r.rpe?` · RPE ${esc(r.rpe)}`:''}</span></div>
-        <div class="li-r"><b style="color:var(--accent)">${pace}</b><br>por km</div>
-        <button class="x" data-delrec="${esc(r.id)}" aria-label="Apagar corrida">×</button></div>`;
-    }else{ const a=it.d;
-      h+=`<div class="li"><div class="li-i" style="color:var(--accent2)">◆</div>
-        <div class="li-b"><b>${esc(a.name)}</b>
-          <span>${fmtBR(a.dateKey)} · ${esc(a.minutes)} min${a.rpe?` · RPE ${esc(a.rpe)}`:''}${a.note?` · ${esc(a.note)}`:''}</span></div>
-        <div class="li-r"><b style="color:var(--accent)">${esc(a.minutes)}</b><br>min</div>
-        <button class="x" data-delrec="${esc(a.id)}" aria-label="Apagar atividade">×</button></div>`;
-    }
+    }else h+=recLi(it);
   });
   h+='</div>';
   return h;
@@ -2055,6 +2235,7 @@ function finishDay(){
     postFeedback:S.isRest?null:{...FB}};
   save(); closeSheet(); render();
   toast(S.isRest?'Descanso registrado':'Treino salvo. Dia bloqueado.');
+  const mc=$('#muscCard'); if(mc&&!S.isRest&&mc.scrollIntoView) mc.scrollIntoView({block:'center',behavior:'smooth'});
 }
 function unlockDay(){
   if(!confirm('Reabrir este dia? O registro arquivado sai do histórico.')) return;
@@ -2065,13 +2246,6 @@ function adjustLoad(key,dir){
   if(!isFinite(cur)) return toast('Registre uma carga numérica primeiro');
   ds.loads[key]=String(Math.round((dir==='+'?cur*1.05:cur*0.9)*2)/2).replace('.',',');
   save(); render(); toast(dir==='+'?'Carga elevada em 5%':'Carga reduzida em 10%');
-}
-function saveRun(){
-  const d=$('#rD').value, k=$('#rK').value.trim(), t=$('#rT').value.trim();
-  if(!d||!k||!t) return toast('Preencha data, distância e tempo');
-  P.state.runs.push({id:uid(),date:new Date().toISOString(),dateKey:d,distance:k,time:t,
-    rpe:$('#rR').value,terrain:$('#rG').value});
-  save(); render(); toast('Corrida registrada');
 }
 function exportData(){
   const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
@@ -2128,7 +2302,7 @@ function render(){
   if(P.theme) applyTheme(P.theme);
   $('#tabs').classList.add('on');
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
-  const V={hoje:viewHoje,semana:viewSemana,evolucao:viewEvolucao,historico:viewHistorico,perfis:viewPerfis};
+  const V={hoje:viewHoje,semana:viewSemana,avulsos:viewAvulsos,evolucao:viewEvolucao,historico:viewHistorico,perfis:viewPerfis};
   const vk=TAB+'|'+SEL+'|'+DB.activeId, still=vk===LASTVIEW; LASTVIEW=vk;   /* anima só ao trocar de tela ou de dia */
   $('#screen').innerHTML=`<div class="view on" ${still?'style="animation:none"':''}>${(V[TAB]||viewHoje)()}</div>`;
   $('#foot').textContent=footText();
@@ -2231,8 +2405,6 @@ document.addEventListener('click',e=>{
     case 'finish': return finishDay();
     case 'openFeedback': return sheetFeedback();
     case 'unlock': return unlockDay();
-    case 'runSave': return saveRun();
-    case 'activitySave': return saveActivity();
     case 'allModes': return sheetAllModes();
     case 'editTaf': return sheetTaf();
     case 'tafSave': {
